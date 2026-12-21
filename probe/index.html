@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#060a05">
+<title>Flip • Sonda</title>
+<style>
+  :root {
+    --bg: #060a05;
+    --panel: #0b1209;
+    --fg: #b6ff6b;
+    --dim: #5e8e3a;
+    --line: #1d3a16;
+    --bad: #ff8a5b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); }
+  body {
+    font-family: ui-monospace, "Roboto Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    overflow-y: auto;
+  }
+  main {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: .12em;
+    color: var(--dim);
+  }
+  .tag { color: var(--fg); }
+  #net { color: var(--dim); }
+  #net.ok { color: var(--fg); }
+  #net.off { color: var(--bad); }
+  .counts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .count {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 6px 8px 5px;
+    min-width: 0;
+  }
+  .count .label {
+    display: block;
+    font-size: 9px;
+    letter-spacing: .1em;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .count .big {
+    display: block;
+    font-size: clamp(26px, 12vw, 44px);
+    line-height: 1.05;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .info { display: flex; flex-direction: column; gap: 3px; font-size: 11px; line-height: 1.35; color: var(--dim); }
+  .info b { color: var(--fg); font-weight: 600; }
+  .info .row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #err { color: var(--bad); }
+  #err:empty { display: none; }
+  button {
+    margin-top: auto;
+    width: 100%;
+    min-height: 62px;
+    border: 1px solid var(--fg);
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-size: 16px;
+    letter-spacing: .04em;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  button:active { background: var(--fg); color: var(--bg); }
+  @media (max-height: 330px) {
+    main { gap: 5px; }
+    .info { font-size: 10px; }
+    button { min-height: 48px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="tag">SONDA • FLIP 6</span>
+    <span id="net">…</span>
+  </header>
+  <section class="counts">
+    <div class="count"><span class="label">ABERTURAS LOCAL</span><span class="big" id="localLoads">–</span></div>
+    <div class="count"><span class="label">ABERTURAS SERVIDOR</span><span class="big" id="serverLoads">–</span></div>
+  </section>
+  <section class="info">
+    <div class="row">TOKEN <b id="token">–</b> · SESSÃO <b id="session">–</b></div>
+    <div class="row">TELA <b id="viewport">–</b> · DPR <b id="dpr">–</b> · SCR <b id="screen">–</b></div>
+    <div class="row">ATIVO <b id="uptime">0s</b> · PULSOS <b id="beats">–</b> · TOQUES <b id="taps">0</b></div>
+    <div class="row">VIS <b id="vis">–</b> · NAV <b id="navType">–</b> · STORAGE <b id="storage">–</b></div>
+    <div class="row" id="err"></div>
+  </section>
+  <button id="tap" type="button">TOQUE AQUI</button>
+</main>
+<script>
+(() => {
+  "use strict";
+
+  const TOKEN_RE = /^[A-Za-z0-9_-]{1,48}$/;
+  const STORE_KEY = "flip_probe_v1";
+  const HEARTBEAT_MS = 15000;
+  const API = (token) => "/api/probe/" + encodeURIComponent(token);
+
+  const $ = (id) => document.getElementById(id);
+  const now = () => Date.now();
+  const rand = (n) => {
+    let s = "";
+    try {
+      const a = new Uint8Array(Math.ceil(n / 2));
+      crypto.getRandomValues(a);
+      for (let i = 0; i < a.length; i++) s += a[i].toString(16).padStart(2, "0");
+      return s.slice(0, n);
+    } catch (_) {
+      for (let i = 0; i < n; i++) s += Math.floor(Math.random() * 16).toString(16);
+      return s;
+    }
+  };
+
+  let storageOk = false;
+  try {
+    localStorage.setItem("__flip_probe_test", "1");
+    localStorage.removeItem("__flip_probe_test");
+    storageOk = true;
+  } catch (_) {}
+
+  const params = new URLSearchParams(location.search);
+  let token = (params.get("t") || "").trim();
+  if (!TOKEN_RE.test(token)) {
+    token = "";
+    if (storageOk) {
+      try { token = localStorage.getItem("flip_probe_token") || ""; } catch (_) {}
+      if (!TOKEN_RE.test(token)) {
+        token = "local-" + rand(8);
+        try { localStorage.setItem("flip_probe_token", token); } catch (_) {}
+      }
+    } else {
+      token = "ephemeral-" + rand(8);
+    }
+  }
+
+  let local = { loads: 0, taps: 0, firstSeen: now() };
+  if (storageOk) {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          local.loads = Math.max(0, Math.floor(Number(parsed.loads) || 0));
+          local.taps = Math.max(0, Math.floor(Number(parsed.taps) || 0));
+          local.firstSeen = Number(parsed.firstSeen) || local.firstSeen;
+        }
+      }
+    } catch (_) {}
+  }
+  local.loads += 1;
+
+  function persistLocal() {
+    if (!storageOk) return;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(local)); } catch (_) {}
+  }
+  persistLocal();
+
+  const session = rand(8);
+  const navEntry = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+  const navType = navEntry ? navEntry.type : "?";
+  let lastState = document.visibilityState;
+
+  function dims() {
+    const vv = window.visualViewport;
+    return {
+      w: window.innerWidth,
+      h: window.innerHeight,
+      sw: window.screen ? window.screen.width : null,
+      sh: window.screen ? window.screen.height : null,
+      dpr: window.devicePixelRatio || 1,
+      vv: vv ? [Math.round(vv.width), Math.round(vv.height), Number(vv.scale.toFixed(2))] : null
+    };
+  }
+
+  function common(type) {
+    return {
+      type,
+      token,
+      session,
+      clientTime: now(),
+      localLoads: local.loads,
+      localTaps: local.taps,
+      localFirstSeen: local.firstSeen,
+      uptimeMs: Math.round(performance.now()),
+      vis: document.visibilityState,
+      hidden: !!document.hidden,
+      focused: typeof document.hasFocus === "function" ? document.hasFocus() : null
+    };
+  }
+
+  function full(type, extra) {
+    return Object.assign(common(type), {
+      storageOk,
+      navType,
+      href: location.href,
+      ua: navigator.userAgent,
+      lang: navigator.language || null,
+      tz: (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (_) { return null; } })(),
+      dims: dims()
+    }, extra || {});
+  }
+
+  function setNet(text, cls) {
+    const el = $("net");
+    el.textContent = text;
+    el.className = cls || "";
+  }
+
+  function note(text) {
+    $("err").textContent = text || "";
+  }
+
+  async function send(type, snapshot) {
+    const body = JSON.stringify(snapshot === undefined ? common(type) : full(type, snapshot));
+    if (!navigator.onLine) {
+      setNet("SEM REDE", "off");
+      return null;
+    }
+    try {
+      const res = await fetch(API(token), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+        cache: "no-store",
+        keepalive: true
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      setNet("SERVIDOR OK", "ok");
+      $("serverLoads").textContent = String(data.loads);
+      $("beats").textContent = String(data.beats);
+      note("");
+      return data;
+    } catch (e) {
+      setNet("SEM SERVIDOR", "off");
+      note(e && e.message ? e.message : "falha de rede");
+      return null;
+    }
+  }
+
+  function beacon(type) {
+    try {
+      const body = JSON.stringify(common(type));
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(API(token), new Blob([body], { type: "text/plain;charset=UTF-8" }));
+      } else {
+        fetch(API(token), { method: "POST", body, keepalive: true });
+      }
+    } catch (_) {}
+  }
+
+  function paint() {
+    $("localLoads").textContent = String(local.loads);
+    $("taps").textContent = String(local.taps);
+    $("token").textContent = token.length > 18 ? token.slice(0, 8) + "…" + token.slice(-4) : token;
+    $("token").title = token;
+    $("session").textContent = session;
+    $("viewport").textContent = window.innerWidth + "×" + window.innerHeight;
+    $("dpr").textContent = String(window.devicePixelRatio || 1);
+    $("screen").textContent = window.screen ? window.screen.width + "×" + window.screen.height : "?";
+    $("vis").textContent = document.visibilityState;
+    $("navType").textContent = navType;
+    $("storage").textContent = storageOk ? "ok" : "BLOQUEADO";
+  }
+
+  function tickUptime() {
+    const s = Math.floor(performance.now() / 1000);
+    if (s >= 3600) {
+      $("uptime").textContent = Math.floor(s / 3600) + "h" + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + "m";
+    } else if (s >= 60) {
+      $("uptime").textContent = Math.floor(s / 60) + "m" + String(s % 60).padStart(2, "0") + "s";
+    } else {
+      $("uptime").textContent = s + "s";
+    }
+  }
+
+  $("tap").addEventListener("click", () => {
+    local.taps += 1;
+    persistLocal();
+    paint();
+    send("tap");
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    const state = document.visibilityState;
+    if (state === lastState) return;
+    lastState = state;
+    paint();
+    send(state === "visible" ? "show" : "hide");
+  });
+  window.addEventListener("pagehide", () => beacon("pagehide"));
+  window.addEventListener("pageshow", (ev) => {
+    paint();
+    if (ev.persisted) send("pageshow", { dims: dims() });
+  });
+  window.addEventListener("focus", () => { paint(); send("focus"); });
+  window.addEventListener("blur", () => { paint(); send("blur"); });
+  window.addEventListener("online", () => { paint(); send("online"); });
+  window.addEventListener("offline", () => { setNet("SEM REDE", "off"); send("offline"); });
+  window.addEventListener("resize", () => { paint(); send("resize", { dims: dims() }); });
+  window.addEventListener("orientationchange", () => {
+    setTimeout(() => { paint(); send("orientationchange", { dims: dims() }); }, 300);
+  });
+  if ("onfreeze" in document) document.addEventListener("freeze", () => beacon("freeze"));
+  if ("onresume" in document) document.addEventListener("resume", () => send("resume"));
+
+  paint();
+  tickUptime();
+  setInterval(tickUptime, 1000);
+  setInterval(() => { paint(); send("beat"); }, HEARTBEAT_MS);
+  send("load", { dims: dims(), freshSession: true }).then(() => paint());
+})();
+</script>
+</body>
+</html>

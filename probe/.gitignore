@@ -1,0 +1,4 @@
+.token
+data/
+__pycache__/
+*.pyc
