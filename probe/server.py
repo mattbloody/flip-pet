@@ -5,7 +5,7 @@ Uso local:
     python3 server.py --port 8091
     abra http://127.0.0.1:8091/?t=teste
 
-Em produção, rode atrás do proxy HTTPS com TLS. Os eventos ficam um arquivo por
+Em produção, sirva atrás de um proxy HTTPS. Os eventos ficam um arquivo por
 token em --data-dir; cada linha é um JSON com os campos enviados pela página
 mais `serverTime` (epoch em ms).
 """

@@ -12,9 +12,8 @@ Projeto de um Tamagotchi em HTML para a tela de capa do Galaxy Z Flip 6
 - O estado do jogo **não pode viver no processo/HTML**. A página será só a
   tela: estado pequeno + relógio, com catch-up na abertura, guardado em
   `localStorage` e (para blindagem) num servidor com token na URL.
-- Hospedagem ainda a decidir. Proposta de menor impacto: publicar em
-  `exemplo.invalid`, com o servidor rodando no servidor e o proxy HTTPS do servidor
-  fazendo o proxy (o DNS wildcard e o certificado `*.example.com` já existem).
+- Hospedagem: a página é estática e pode ser publicada em qualquer host HTTPS,
+  sem backend.
 
 ## Sonda no CoverViews (esta pasta)
 
@@ -57,6 +56,6 @@ evento, com `serverTime` em milissegundos. O resumo fica em
 
 ### Próximo passo
 
-Publicar em `https://exemplo.invalid/probe/?t=<token>`, fixar no CoverViews,
-deixar rodando algumas horas (sem abrir o mesmo token no Chrome) e analisar o
-log.
+Publicar o `probe/` num endereço HTTPS qualquer, com `?t=<token>`, fixar no
+CoverViews, deixar rodando algumas horas (sem abrir o mesmo token no Chrome) e
+analisar o log.

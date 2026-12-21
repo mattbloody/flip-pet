@@ -123,17 +123,11 @@ Python próprio) e é opcional.
 
 GitHub Pages não executa servidor: o estado continua no WebView. Para
 sincronizar capa e tela interna ou sobreviver a um WebView que limpa tudo,
-seria preciso uma API (um backend, ou o próprio servidor).
+seria preciso uma API (um backend simples com banco de dados).
 
 Para subir manualmente sem os arquivos soltos, `npm run build` gera
 `dist/index.html`: um arquivo único, com CSS, sprites, jogo e favicon
 embutidos. Basta renomeá-lo para `index.html` no repositório.
-
-### Servidor
-
-A alternativa é uma rota estática no proxy HTTPS (`exemplo.invalid`,
-`root` + `file_server`), sem serviço nem banco. O certificado wildcard e o DNS
-já existem.
 
 ## Estrutura
 
@@ -151,7 +145,7 @@ já existem.
 1. Publicar e testar no CoverViews, observando se o bichinho sobrevive aos
    recarregamentos do app.
 2. Se o armazenamento local não bastar, adicionar save remoto por token
-   (servidor no servidor ou backend).
+   (um backend simples).
 3. Extras: sincronizar com a tela interna, exportar/importar save, nome do
    bichinho, mais espécies (Gato, Dragão), mais mini-jogos e avisos de fome via
    n8n/WhatsApp.
