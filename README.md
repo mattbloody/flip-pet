@@ -4,12 +4,15 @@ Tamagotchi 1-bit para a tela de capa do Galaxy Z Flip 6 (One UI 9), aberto pelo
 app CoverViews. Arte em pixels original, sem dependências, fontes ou CDN
 externos: é só HTML/CSS/JS estático.
 
+**Jogar:** https://mattbloody.github.io/flip-pet/  
+**Código:** https://github.com/mattbloody/flip-pet
+
 ![Tela de capa com o bebê](preview/cover-baby.png)
 
 ## Estado atual
 
 - Jogável, com testes de lógica e de DOM (jsdom).
-- Ainda **não publicado** em uma URL pública; falta escolher o host.
+- Publicado no GitHub Pages.
 - Estado 100% local: `localStorage` + cookie. Sem servidor, sem conta.
 - Decisões já tomadas: visual LCD clássico 1-bit; modo clássico com morte só
   depois de muito tempo de abandono.
