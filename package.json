@@ -4,6 +4,7 @@
   "private": true,
   "description": "Tamagotchi 1-bit para a tela de capa do Galaxy Z Flip 6 (CoverViews).",
   "scripts": {
+    "build": "node build.js",
     "test": "node --test tests/sim.test.js tests/game.smoke.test.js",
     "test:sim": "node --test tests/sim.test.js",
     "serve": "python3 -m http.server 8091"

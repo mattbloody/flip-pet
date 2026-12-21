@@ -1,0 +1,1779 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1a2512">
+<title>FlipPet</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj4KPHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNCIgZmlsbD0iI2I4YzI4ZiIvPgo8ZyBmaWxsPSIjMWQyYTEyIj4KPHJlY3QgeD0iMTAiIHk9IjQiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iMTEiIHk9IjUiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iMTEiIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iMTEiIHk9IjciIHdpZHRoPSIyIiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iOSIgeT0iOSIgd2lkdGg9IjYiIGhlaWdodD0iMSIvPgo8cmVjdCB4PSI4IiB5PSIxMCIgd2lkdGg9IjEiIGhlaWdodD0iMSIvPgo8cmVjdCB4PSIxNSIgeT0iMTAiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iNyIgeT0iMTEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iMTYiIHk9IjExIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIi8+CjxyZWN0IHg9IjYiIHk9IjEyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIi8+CjxyZWN0IHg9IjgiIHk9IjEyIiB3aWR0aD0iMiIgaGVpZ2h0PSIxIi8+CjxyZWN0IHg9IjE0IiB5PSIxMiIgd2lkdGg9IjIiIGhlaWdodD0iMSIvPgo8cmVjdCB4PSIxNyIgeT0iMTIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iNiIgeT0iMTMiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iOCIgeT0iMTMiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iMTQiIHk9IjEzIiB3aWR0aD0iMiIgaGVpZ2h0PSIxIi8+CjxyZWN0IHg9IjE3IiB5PSIxMyIgd2lkdGg9IjEiIGhlaWdodD0iMSIvPgo8cmVjdCB4PSI2IiB5PSIxNCIgd2lkdGg9IjEiIGhlaWdodD0iMSIvPgo8cmVjdCB4PSIxNyIgeT0iMTQiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iNiIgeT0iMTUiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iMTciIHk9IjE1IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIi8+CjxyZWN0IHg9IjYiIHk9IjE2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIi8+CjxyZWN0IHg9IjEwIiB5PSIxNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIvPgo8cmVjdCB4PSIxMyIgeT0iMTYiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iMTciIHk9IjE2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIi8+CjxyZWN0IHg9IjciIHk9IjE3IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIi8+CjxyZWN0IHg9IjExIiB5PSIxNyIgd2lkdGg9IjIiIGhlaWdodD0iMSIvPgo8cmVjdCB4PSIxNiIgeT0iMTciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iOCIgeT0iMTgiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iMTUiIHk9IjE4IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIi8+CjxyZWN0IHg9IjkiIHk9IjE5IiB3aWR0aD0iNiIgaGVpZ2h0PSIxIi8+CjxyZWN0IHg9IjciIHk9IjIxIiB3aWR0aD0iMyIgaGVpZ2h0PSIxIi8+CjxyZWN0IHg9IjE0IiB5PSIyMSIgd2lkdGg9IjMiIGhlaWdodD0iMSIvPgo8cmVjdCB4PSI2IiB5PSIyMiIgd2lkdGg9IjUiIGhlaWdodD0iMSIvPgo8cmVjdCB4PSIxMyIgeT0iMjIiIHdpZHRoPSI1IiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iNyIgeT0iMjMiIHdpZHRoPSIzIiBoZWlnaHQ9IjEiLz4KPHJlY3QgeD0iMTQiIHk9IjIzIiB3aWR0aD0iMyIgaGVpZ2h0PSIxIi8+CjwvZz4KPC9zdmc+Cg==">
+<style>
+  :root {
+    --shell: #2d3b24;
+    --shell-hi: #3e5231;
+    --shell-lo: #0d1509;
+    --lcd: #b8c28f;
+    --ink: #1d2a12;
+    --button: #d9e3b7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #141d0d;
+    color: var(--ink);
+    font-family: ui-monospace, "Roboto Mono", "SFMono-Regular", Menlo, Consolas, "Courier New", monospace;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  button { font: inherit; }
+  .hidden { display: none !important; }
+  #device {
+    width: 100%;
+    height: 100%;
+    max-width: 440px;
+    max-height: 780px;
+    background: var(--shell);
+    border: 2px solid var(--shell-lo);
+    border-radius: 22px;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.04), inset 0 0 30px rgba(0,0,0,.45), 0 12px 30px rgba(0,0,0,.45);
+  }
+  #lcd {
+    flex: 1;
+    min-height: 0;
+    background: var(--lcd);
+    color: var(--ink);
+    border: 2px solid #10190b;
+    border-radius: 12px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(29,42,18,.25), inset 0 8px 14px rgba(0,0,0,.12);
+  }
+  #topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 14px;
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: .06em;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  #statusBtn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    cursor: pointer;
+  }
+  #statusBtn .stage { font-weight: 700; }
+  #statusBtn .age { font-weight: 400; opacity: .8; }
+  #flags { display: inline-flex; gap: 6px; font-size: 9px; letter-spacing: .04em; }
+  .flag { font-weight: 700; }
+  .flag.sick { animation: blink 1.1s steps(2, end) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #scene {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #screen {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    touch-action: manipulation;
+  }
+  body.playing #screen { touch-action: none; }
+  #bubble {
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    max-width: 72%;
+    padding: 2px 5px;
+    background: var(--lcd);
+    border: 1px solid var(--ink);
+    font-size: 9px;
+    line-height: 1.2;
+    letter-spacing: .02em;
+    z-index: 3;
+    text-transform: uppercase;
+    box-shadow: 2px 2px 0 rgba(29,42,18,.25);
+  }
+  #zzz {
+    position: absolute;
+    right: 16px;
+    top: 54px;
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 2;
+    pointer-events: none;
+    animation: floatz 2.4s ease-in-out infinite;
+  }
+  #zzz span:nth-child(2) { font-size: 11px; transform: translateY(-4px); }
+  #zzz span:nth-child(3) { font-size: 9px; transform: translateY(-8px); }
+  @keyframes floatz {
+    0%, 100% { transform: translateY(0); opacity: .8; }
+    50% { transform: translateY(-4px); opacity: 1; }
+  }
+  #gameHud {
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    padding: 2px 5px;
+    background: var(--lcd);
+    border: 1px solid var(--ink);
+    font-size: 9px;
+    font-weight: 700;
+    z-index: 4;
+    pointer-events: none;
+  }
+  #stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 8.5px;
+    line-height: 1;
+    letter-spacing: .04em;
+    font-weight: 700;
+  }
+  .stat .name { width: 38px; flex: 0 0 auto; }
+  .stat .meter { display: flex; gap: 1px; flex: 1; height: 7px; min-width: 0; }
+  .stat .meter i { flex: 1; height: 100%; border: 1px solid var(--ink); }
+  .stat .meter i.on { background: var(--ink); }
+  .stat.low .name { animation: blink 1.1s steps(2, end) infinite; }
+  body.is-egg #stats, body.is-dead #stats { visibility: hidden; }
+  #actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    height: 54px;
+    flex: 0 0 auto;
+  }
+  #actions button, #restartBtn {
+    appearance: none;
+    min-width: 0;
+    padding: 4px 2px;
+    background: var(--shell-hi);
+    color: var(--button);
+    border: 2px solid var(--shell-lo);
+    border-radius: 9px;
+    font-size: 10px;
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    touch-action: manipulation;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--shell-lo), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  #actions button:active:not(:disabled), #restartBtn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--shell-lo);
+  }
+  #actions button:disabled, #restartBtn:disabled { opacity: .42; cursor: default; }
+  #restartBtn { height: 54px; flex: 0 0 auto; width: 100%; }
+  :focus-visible { outline: 2px solid var(--button); outline-offset: 2px; }
+  #debug {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    padding: calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+    background: rgba(7, 12, 5, .96);
+    color: #b6ff6b;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 10px;
+    line-height: 1.4;
+    overflow: hidden;
+  }
+  #debug h1 { margin: 0; font-size: 12px; letter-spacing: .12em; color: #e4ffbc; }
+  #debugInfo {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 8px;
+    border: 1px solid #365c25;
+    background: #0a1307;
+    color: #b6ff6b;
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+  }
+  .debug-buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .debug-buttons button {
+    appearance: none;
+    padding: 8px 4px;
+    font: inherit;
+    font-weight: 700;
+    color: #b6ff6b;
+    background: #142411;
+    border: 1px solid #4f7c36;
+    border-radius: 4px;
+  }
+  .debug-buttons button:active { background: #b6ff6b; color: #0a1307; }
+  @media (max-height: 330px) {
+    #device { padding: 4px; gap: 4px; border-radius: 18px; }
+    #lcd { padding: 4px; gap: 3px; }
+    #actions { height: 46px; gap: 4px; }
+    #restartBtn { height: 46px; }
+    #actions button { font-size: 9px; border-radius: 7px; }
+    .stat { font-size: 8px; }
+    #topbar { font-size: 9px; }
+  }
+  @media (min-height: 600px) {
+    #device {
+      width: min(100%, 440px);
+      height: auto;
+      aspect-ratio: 360 / 374;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="device">
+  <div id="lcd">
+    <div id="topbar">
+      <button id="statusBtn" type="button" aria-label="Estado do bichinho (toque 5x para diagnóstico)">
+        <span class="stage" id="stageLabel">OVO</span>
+        <span class="age" id="ageLabel">0m</span>
+      </button>
+      <div id="flags">
+        <span class="flag hidden" id="sickFlag">DOENTE</span>
+        <span class="flag hidden" id="sleepFlag">Zzz</span>
+      </div>
+    </div>
+    <div id="scene">
+      <canvas id="screen" width="160" height="120" aria-label="Bichinho"></canvas>
+      <div id="bubble" class="hidden"></div>
+      <div id="gameHud" class="hidden"></div>
+      <div id="zzz" class="hidden" aria-hidden="true"><span>Z</span><span>z</span><span>z</span></div>
+    </div>
+    <div id="stats">
+      <div class="stat" data-stat="food" role="meter" aria-label="Comida"><span class="name">COMIDA</span><span class="meter"></span></div>
+      <div class="stat" data-stat="happy" role="meter" aria-label="Felicidade"><span class="name">FELIZ</span><span class="meter"></span></div>
+      <div class="stat" data-stat="clean" role="meter" aria-label="Limpeza"><span class="name">LIMPO</span><span class="meter"></span></div>
+      <div class="stat" data-stat="health" role="meter" aria-label="Saúde"><span class="name">SAÚDE</span><span class="meter"></span></div>
+    </div>
+  </div>
+  <div id="actions">
+    <button type="button" data-action="feed">COMER</button>
+    <button type="button" data-action="play">BRINCAR</button>
+    <button type="button" data-action="clean">LIMPAR</button>
+    <button type="button" data-action="medicine">REMÉDIO</button>
+  </div>
+  <button id="restartBtn" type="button" class="hidden">NOVO OVO</button>
+</div>
+<div id="debug" class="hidden">
+  <h1>DIAGNÓSTICO</h1>
+  <pre id="debugInfo"></pre>
+  <div class="debug-buttons">
+    <button type="button" data-warp="3600000">+1 HORA</button>
+    <button type="button" data-warp="21600000">+6 HORAS</button>
+    <button type="button" data-warp="86400000">+1 DIA</button>
+    <button type="button" data-warp="259200000">+3 DIAS</button>
+    <button type="button" id="debugReset">NOVO OVO</button>
+    <button type="button" id="debugClose">FECHAR</button>
+  </div>
+</div>
+<script>
+/* Núcleo do jogo: estado + passagem do tempo. Sem DOM, roda também no Node.
+ *
+ * Ideia central: o bicho não depende do processo estar vivo. O estado guarda o
+ * último instante simulado; toda abertura aplica o tempo decorrido em blocos
+ * de até um minuto. Recarregar a página não perde nada.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.Sim = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  const MIN = 60 * 1000;
+  const HOUR = 60 * MIN;
+  const DAY = 24 * HOUR;
+
+  const TIMES = {
+    EGG: 3 * MIN,
+    BABY: 6 * HOUR,        // depois de chocar
+    CHILD: 24 * HOUR,
+    TEEN: 72 * HOUR,
+    DEATH_GRACE: 7 * DAY,  // tempo com saúde zero antes de morrer
+    PLAY_COOLDOWN: 15 * MIN,
+    MAX_CATCHUP: 30 * DAY
+  };
+
+  const SLEEP_FROM = 22;
+  const SLEEP_TO = 6;
+  const POOP_EVERY_MIN = 240;
+  const SICK_HUNGRY_MIN = 240;
+  const SICK_DIRTY_MIN = 180;
+  const CHUNK_MS = MIN;
+  const MAX_POOP = 3;
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function finite(v, fallback) {
+    return typeof v === "number" && Number.isFinite(v) ? v : fallback;
+  }
+
+  function createState(now) {
+    return {
+      v: 1,
+      bornAt: now,
+      lastTickAt: now,
+      gen: 1,
+      food: 70,
+      happy: 70,
+      clean: 100,
+      health: 100,
+      poop: 0,
+      poopTimerMin: 0,
+      sick: false,
+      hungryMin: 0,
+      dirtyMin: 0,
+      careGood: 0,
+      careBad: 0,
+      dyingMs: 0,
+      dead: false,
+      deadAt: null,
+      wakeUntil: 0,
+      lastPlayAt: 0,
+      lastMealAt: 0,
+      adultVariant: null
+    };
+  }
+
+  function normalize(raw, now) {
+    const base = createState(now);
+    if (!raw || typeof raw !== "object") return base;
+
+    const s = Object.assign({}, base, raw);
+    s.v = 1;
+    s.bornAt = finite(s.bornAt, now);
+    if (s.bornAt > now + MIN) s.bornAt = now;
+    s.lastTickAt = finite(s.lastTickAt, now);
+    if (s.lastTickAt > now) s.lastTickAt = now;
+    s.food = clamp(finite(s.food, base.food), 0, 100);
+    s.happy = clamp(finite(s.happy, base.happy), 0, 100);
+    s.clean = clamp(finite(s.clean, base.clean), 0, 100);
+    s.health = clamp(finite(s.health, base.health), 0, 100);
+    s.poop = clamp(Math.floor(finite(s.poop, 0)), 0, MAX_POOP);
+    s.poopTimerMin = clamp(finite(s.poopTimerMin, 0), 0, POOP_EVERY_MIN);
+    s.sick = !!s.sick;
+    s.hungryMin = Math.max(0, finite(s.hungryMin, 0));
+    s.dirtyMin = Math.max(0, finite(s.dirtyMin, 0));
+    s.careGood = Math.max(0, finite(s.careGood, 0));
+    s.careBad = Math.max(0, finite(s.careBad, 0));
+    s.dyingMs = Math.max(0, finite(s.dyingMs, 0));
+    s.dead = !!s.dead;
+    s.deadAt = finite(s.deadAt, null);
+    s.wakeUntil = finite(s.wakeUntil, 0);
+    s.lastPlayAt = finite(s.lastPlayAt, 0);
+    s.lastMealAt = finite(s.lastMealAt, 0);
+    s.gen = Math.max(1, Math.floor(finite(s.gen, 1)));
+    s.adultVariant = s.adultVariant === "scruffy" ? "scruffy" : s.adultVariant === "good" ? "good" : null;
+    return s;
+  }
+
+  function isNight(t) {
+    const h = new Date(t).getHours();
+    return h >= SLEEP_FROM || h < SLEEP_TO;
+  }
+
+  function nextMorning(t) {
+    const d = new Date(t);
+    d.setHours(SLEEP_TO, 0, 0, 0);
+    if (d.getTime() <= t) d.setDate(d.getDate() + 1);
+    return d.getTime();
+  }
+
+  function ageSinceHatch(state, now) {
+    return now - state.bornAt - TIMES.EGG;
+  }
+
+  function stageAt(state, now) {
+    if (state.dead) return "dead";
+    const age = ageSinceHatch(state, now);
+    if (age < 0) return "egg";
+    if (age < TIMES.BABY) return "baby";
+    if (age < TIMES.CHILD) return "child";
+    if (age < TIMES.TEEN) return "teen";
+    return "adult";
+  }
+
+  function isSleeping(state, t) {
+    if (!state || state.dead || t < state.bornAt + TIMES.EGG) return false;
+    return isNight(t) && !(state.wakeUntil > t);
+  }
+
+  function careVariant(state) {
+    const total = state.careGood + state.careBad;
+    if (total <= 0) return "good";
+    return state.careGood >= total * 0.6 ? "good" : "scruffy";
+  }
+
+  function step(state, t, dtMs) {
+    const mid = t + dtMs / 2;
+    const sleeping = isNight(mid) && !(state.wakeUntil > mid);
+    const dtH = dtMs / HOUR;
+    const dtMin = dtMs / MIN;
+    const sleepFactor = sleeping ? 0.18 : 1;
+
+    const foodRate = 4.5 * sleepFactor;
+    let happyRate = 3 * sleepFactor;
+    if (state.food < 30) happyRate += 2;
+    if (state.poop > 0) happyRate += 1.5;
+    if (state.sick) happyRate += 1;
+
+    const cleanRate = (sleeping ? 0.5 : 2) + state.poop * 1.5;
+
+    let healthRate = 0;
+    if (state.food <= 0) healthRate -= 2;
+    else if (state.food < 5) healthRate -= 0.5;
+    if (state.clean <= 0) healthRate -= 0.5;
+    if (state.sick) healthRate -= 1.5;
+    if (!state.sick && state.food > 20 && state.clean > 20 && state.happy > 20) {
+      healthRate += 1;
+    }
+
+    state.food = clamp(state.food - foodRate * dtH, 0, 100);
+    state.happy = clamp(state.happy - happyRate * dtH, 0, 100);
+    state.clean = clamp(state.clean - cleanRate * dtH, 0, 100);
+    state.health = clamp(state.health + healthRate * dtH, 0, 100);
+
+    if (state.food < 5) state.hungryMin += dtMin;
+    else state.hungryMin = 0;
+    if (state.poop > 0 && state.clean < 10) state.dirtyMin += dtMin;
+    else state.dirtyMin = 0;
+    if (!state.sick && (state.hungryMin >= SICK_HUNGRY_MIN || state.dirtyMin >= SICK_DIRTY_MIN)) {
+      state.sick = true;
+    }
+
+    if (!sleeping) {
+      state.poopTimerMin += dtMin;
+      if (state.poopTimerMin >= POOP_EVERY_MIN) {
+        if (state.poop < MAX_POOP) state.poop += 1;
+        state.poopTimerMin = 0;
+      }
+    }
+
+    const good = state.food > 30 && state.happy > 30 && state.clean > 30 && state.health > 30 && !state.sick;
+    const bad = state.food < 10 || state.happy < 10 || state.clean < 10 || state.health < 10 || state.sick;
+    if (good) state.careGood += dtMin;
+    else if (bad) state.careBad += dtMin;
+
+    if (state.health <= 0) {
+      state.health = 0;
+      state.dyingMs += dtMs;
+      if (state.dyingMs >= TIMES.DEATH_GRACE) {
+        state.dead = true;
+        state.deadAt = t + dtMs;
+      }
+    } else if (state.dyingMs) {
+      state.dyingMs = 0;
+    }
+  }
+
+  function advance(state, now) {
+    if (!state || !Number.isFinite(now)) return state;
+    if (!Number.isFinite(state.lastTickAt)) state.lastTickAt = now;
+    if (!Number.isFinite(state.bornAt)) state.bornAt = now;
+
+    if (now <= state.lastTickAt) {
+      if (now < state.lastTickAt) state.lastTickAt = now;
+      return state;
+    }
+    if (state.dead) {
+      state.lastTickAt = now;
+      return state;
+    }
+
+    let t = state.lastTickAt;
+    const capEnd = t + TIMES.MAX_CATCHUP;
+    const end = Math.min(now, capEnd);
+    const hatchAt = state.bornAt + TIMES.EGG;
+
+    while (t < end && !state.dead) {
+      if (t < hatchAt) {
+        t = Math.min(end, hatchAt);
+        continue;
+      }
+      const next = Math.min(end, t + CHUNK_MS);
+      step(state, t, next - t);
+      t = next;
+    }
+
+    state.lastTickAt = now;
+    if (!state.dead) {
+      const stage = stageAt(state, now);
+      if (stage === "adult" && !state.adultVariant) state.adultVariant = careVariant(state);
+    }
+    return state;
+  }
+
+  function wakeForAction(state, now) {
+    if (isSleeping(state, now)) state.wakeUntil = nextMorning(now);
+  }
+
+  function action(state, name, now) {
+    if (!state || !Number.isFinite(now)) return { ok: false, msg: "..." };
+    advance(state, now);
+    const stage = stageAt(state, now);
+    if (stage === "dead") return { ok: false, msg: "..." };
+    if (stage === "egg") return { ok: false, msg: "TÁ CHOCANDO..." };
+
+    switch (name) {
+      case "feed": {
+        if (state.food >= 95) return { ok: false, msg: "TÔ CHEIO!" };
+        wakeForAction(state, now);
+        state.food = Math.min(100, state.food + 25);
+        state.happy = Math.min(100, state.happy + 1);
+        state.poopTimerMin = Math.min(POOP_EVERY_MIN, state.poopTimerMin + 45);
+        state.lastMealAt = now;
+        return { ok: true, msg: "NHAM NHAM!" };
+      }
+      case "clean": {
+        if (state.poop === 0 && state.clean >= 95) return { ok: false, msg: "JÁ TÔ LIMPINHO" };
+        wakeForAction(state, now);
+        state.poop = 0;
+        state.clean = Math.min(100, state.clean + 60);
+        state.dirtyMin = 0;
+        return { ok: true, msg: "LIMPO!" };
+      }
+      case "medicine": {
+        if (!state.sick) return { ok: false, msg: "NÃO PRECISO" };
+        wakeForAction(state, now);
+        state.sick = false;
+        state.health = Math.min(100, state.health + 10);
+        state.hungryMin = 0;
+        state.dirtyMin = 0;
+        return { ok: true, msg: "SAREEI!" };
+      }
+      default:
+        return { ok: false, msg: "..." };
+    }
+  }
+
+  function canPlay(state, now) {
+    if (!state || !Number.isFinite(now)) return { ok: false, msg: "..." };
+    advance(state, now);
+    const stage = stageAt(state, now);
+    if (stage === "dead") return { ok: false, msg: "..." };
+    if (stage === "egg") return { ok: false, msg: "TÁ CHOCANDO..." };
+    if (state.sick) return { ok: false, msg: "TÔ DOENTE..." };
+    if (state.health <= 0) return { ok: false, msg: "TÔ FRACO..." };
+    if (now - state.lastPlayAt < TIMES.PLAY_COOLDOWN) {
+      const minutes = Math.ceil((TIMES.PLAY_COOLDOWN - (now - state.lastPlayAt)) / MIN);
+      return { ok: false, msg: "CANSEI... " + minutes + "m" };
+    }
+    return { ok: true, msg: "TOQUE NO CORAÇÃO!" };
+  }
+
+  function finishPlay(state, now, score) {
+    if (!state || !Number.isFinite(now)) return { ok: false, msg: "..." };
+    advance(state, now);
+    const stage = stageAt(state, now);
+    if (stage === "dead" || stage === "egg") return { ok: false, msg: "..." };
+    wakeForAction(state, now);
+    const hits = Math.max(0, Math.floor(finite(score, 0)));
+    state.happy = Math.min(100, state.happy + Math.min(30, 6 + hits * 4));
+    state.lastPlayAt = now;
+    return { ok: true, msg: hits > 0 ? "DIVERTIDO!" : "QUASE..." };
+  }
+
+  function newEgg(state, now) {
+    const gen = state && Number.isFinite(state.gen) ? state.gen + 1 : 1;
+    const fresh = createState(now);
+    fresh.gen = gen;
+    return fresh;
+  }
+
+  function warp(state, deltaMs) {
+    if (!state || state.dead || !(deltaMs > 0)) return state;
+    const now = Date.now();
+    state.bornAt -= deltaMs;
+    state.lastTickAt -= deltaMs;
+    advance(state, now);
+    return state;
+  }
+
+  return {
+    MIN, HOUR, DAY, TIMES, SLEEP_FROM, SLEEP_TO,
+    POOP_EVERY_MIN, SICK_HUNGRY_MIN, SICK_DIRTY_MIN, MAX_POOP,
+    createState, normalize, advance, action, canPlay, finishPlay, warp, newEgg,
+    stageAt, isNight, isSleeping, nextMorning, careVariant, ageSinceHatch, clamp
+  };
+});
+
+</script>
+<script>
+/* Mapas de pixels do FlipPet. Gerados a partir do desenho em /tmp/design_sprites.py.
+ * '#' = tinta; 'E' = pixel de olho (usado para piscar); '.' = fundo. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.Sprites = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+  const creatures = {
+    baby: [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "..........####..........",
+      "...........##...........",
+      "...........##...........",
+      "...........##...........",
+      "........................",
+      ".........######.........",
+      "........#......#........",
+      ".......#........#.......",
+      "......#.EE....EE.#......",
+      "......#.EE....EE.#......",
+      "......#..........#......",
+      "......#..........#......",
+      "......#...#..#...#......",
+      ".......#...##...#.......",
+      "........#......#........",
+      ".........######.........",
+      "........................",
+      ".......###....###.......",
+      "......#####..#####......",
+      ".......###....###......."
+    ],
+    child: [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "......#..........#......",
+      ".....###........###.....",
+      "......###......###......",
+      ".........######.........",
+      ".......##......##.......",
+      "......#..........#......",
+      ".....##..........##.....",
+      ".....#.EE......EE.#.....",
+      ".....#.EE......EE.#.....",
+      ".....#............#.....",
+      ".....#............#.....",
+      ".....#............#.....",
+      ".....##...#..#...##.....",
+      "......#....##....#......",
+      ".......##......##.......",
+      ".........######.........",
+      "........................",
+      ".......###....###.......",
+      "......#####..#####......",
+      ".......###....###......."
+    ],
+    teen: [
+      "........................",
+      "........................",
+      "......#..........#......",
+      ".....###........###.....",
+      "......###......###......",
+      ".........######.........",
+      ".......##......##.......",
+      "......##........##......",
+      ".....#............#.....",
+      ".....#............#.....",
+      "....#..............#....",
+      "....#.EE........EE.#....",
+      "....#.EE........EE.#..##",
+      "....#..............#..##",
+      "..#.#..............#.##.",
+      ".#..#..............#..#.",
+      ".....#....#..#....#.....",
+      ".....#.....##.....#.....",
+      "......##........##......",
+      ".......##......##.......",
+      ".........######.........",
+      ".......###....###.......",
+      "......#####..#####......",
+      ".......###....###......."
+    ],
+    adult_good: [
+      "........................",
+      "......#..........#......",
+      ".....###........###.....",
+      "......###......###......",
+      "........########........",
+      "......##........##......",
+      ".....##..........##.....",
+      ".....#............#.....",
+      "....#..............#....",
+      "....#..............#....",
+      "...#..EE........EE..#...",
+      "...#..EE........EE..#...",
+      "...#..EE........EE..#.##",
+      "...#................#.##",
+      ".#.#................###.",
+      "#...#..............#..#.",
+      "....#.....#..#.....#....",
+      ".....#.##..##..##.#.....",
+      ".....##....##....##.....",
+      "......##..####..##......",
+      "........########........",
+      ".......###....###.......",
+      "......#####..#####......",
+      ".......###....###......."
+    ],
+    adult_scruffy: [
+      "............#...........",
+      "......#..###.##..#......",
+      ".....###..#....####.....",
+      "......###......###......",
+      "...##...########........",
+      "..#.#.##........##......",
+      ".....##..........##.....",
+      ".....#............#.....",
+      "....#..............#....",
+      "....#..............#....",
+      "...#..EE............#...",
+      "...#..EE............#...",
+      "...#..EE........EE..#.##",
+      "...#................#.##",
+      ".#.#................###.",
+      "#...#..............#..#.",
+      "....#.....#..#.....#....",
+      ".....#.....##.....#.....",
+      ".....##...####...##.....",
+      "......##..####..##......",
+      "........########........",
+      ".......###....###.......",
+      "......#####..#####......",
+      ".......###....###......."
+    ],
+    egg: [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      ".........######.........",
+      "........###...##........",
+      ".......#.#......#.......",
+      ".......##.......#.......",
+      "......#..........#......",
+      "......#..........#......",
+      ".....#............#.....",
+      ".....#............#.....",
+      ".....#............#.....",
+      ".....#............#.....",
+      ".....#............#.....",
+      ".....#............#.....",
+      "......#..........#......",
+      "......#..........#......",
+      ".......#........#.......",
+      ".......#........#.......",
+      "........##....##........",
+      ".........######.........",
+      "........................",
+      "........................"
+    ],
+    egg_cracked: [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      ".........######.........",
+      "........###...##........",
+      ".......#.#......#.......",
+      ".......##.#.#.#.#.......",
+      "......#....#.#...#......",
+      "......#....#.#...#......",
+      ".....#......#.....#.....",
+      ".....#............#.....",
+      ".....#............#.....",
+      ".....#............#.....",
+      ".....#............#.....",
+      ".....#............#.....",
+      "......#..........#......",
+      "......#..........#......",
+      ".......#........#.......",
+      ".......#........#.......",
+      "........##....##........",
+      ".........######.........",
+      "........................",
+      "........................"
+    ],
+    tombstone: [
+      "........................",
+      "........................",
+      "........................",
+      "...........##...........",
+      "........###..###........",
+      ".......##......##.......",
+      "......##........##......",
+      "......#..........#......",
+      "......#..........#......",
+      ".....#...........#......",
+      ".....#.....##....#......",
+      ".....#.....##....#......",
+      ".....#...######..#......",
+      ".....#.....##....#......",
+      ".....#.....##....#......",
+      ".....#.....##....#......",
+      ".....#...........#......",
+      ".....#...........#......",
+      ".....#...........#......",
+      ".....#...........#......",
+      ".....#############......",
+      "........................",
+      "........................",
+      "........................"
+    ]
+  };
+  const icons = {
+    poop: [
+      ".....##.....",
+      "....####....",
+      "...######...",
+      "..##....##..",
+      ".##.####.##.",
+      ".##.#..#.##.",
+      "###.####.###",
+      "###......###",
+      "############",
+      ".##########."
+    ],
+    heart: [
+      ".##...##.",
+      "####.####",
+      "#########",
+      "#########",
+      ".#######.",
+      "..#####..",
+      "...###...",
+      "....#...."
+    ],
+    sun: [
+      "....#....",
+      ".#..#..#.",
+      "..#####..",
+      ".##...##.",
+      "##.....##",
+      ".##...##.",
+      "..#####..",
+      ".#..#..#.",
+      "....#...."
+    ],
+    moon: [
+      "...####..",
+      "..###....",
+      ".###.....",
+      ".###.....",
+      ".###.....",
+      ".###.....",
+      ".###.....",
+      "..###....",
+      "...####.."
+    ]
+  };
+  return { creatures, icons };
+});
+
+</script>
+<script>
+(() => {
+  "use strict";
+
+  const Sim = window.Sim;
+  const Sprites = window.Sprites;
+  const $ = (id) => document.getElementById(id);
+
+  if (!Sim || !Sprites) {
+    const b = $("bubble");
+    if (b) {
+      b.textContent = "ERRO AO CARREGAR";
+      b.classList.remove("hidden");
+    }
+    return;
+  }
+
+  const INK = "#1d2a12";
+  const LCD = "#b8c28f";
+  const CW = 160;
+  const CH = 120;
+  const GROUND = 112;
+  const PET_SCALE = 3;
+  const ICON_SCALE = 2;
+  const HEART_SCALE = 3;
+  const MINI_MS = 10000;
+  const SAVE_KEY = "flipPet.save.v1";
+  const LOADS_KEY = "flipPet.loads.v1";
+  const COOKIE_KEY = "flipPetSave";
+  const STAGE_LABEL = {
+    egg: "OVO", baby: "BEBÊ", child: "CRIANÇA",
+    teen: "JOVEM", adult: "ADULTO", dead: "SAUDADE"
+  };
+  const STAGE_MSG = {
+    baby: "OI, MUNDO!", child: "CRESCI!", teen: "TÔ GRANDE!",
+    adult: "SOU ADULTO!", dead: ""
+  };
+
+  let storageOk = false;
+  let cookieOk = false;
+  let loadSource = "novo";
+  let noMemoryWarned = false;
+  let state = null;
+  let loadsMeta = { count: 0, first: null, history: [] };
+  let awayMs = 0;
+  let firstRun = true;
+  let corruptSave = false;
+  let savedAt = 0;
+  let mini = null;
+  let animFrame = 0;
+  let blinkNow = false;
+  let last = { stage: "", sick: false, dead: false, sleeping: false };
+  let statusTaps = [];
+  let messageTimer = null;
+
+  const screen = $("screen");
+  const ctx = screen ? screen.getContext("2d") : null;
+  if (ctx) ctx.imageSmoothingEnabled = false;
+
+  const ART = { creatures: {}, icons: {} };
+
+  // ---------- armazenamento ----------
+
+  function testStorage() {
+    try {
+      const key = "__flipPetTest";
+      localStorage.setItem(key, "1");
+      localStorage.removeItem(key);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function testCookies() {
+    try {
+      const suffix = "; Path=/; Max-Age=30; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+      document.cookie = "__flipPetTest=1" + suffix;
+      const ok = document.cookie.includes("__flipPetTest=1");
+      document.cookie = "__flipPetTest=; Path=/; Max-Age=0; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function readCookieRaw() {
+    try {
+      const parts = document.cookie ? document.cookie.split("; ") : [];
+      for (const part of parts) {
+        const eq = part.indexOf("=");
+        if (eq < 0) continue;
+        if (part.slice(0, eq) === COOKIE_KEY) return part.slice(eq + 1);
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function writeCookie() {
+    if (!cookieOk) return false;
+    try {
+      const value = encodeURIComponent(JSON.stringify(state));
+      const attrs = "; Path=/; Max-Age=31536000; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+      document.cookie = COOKIE_KEY + "=" + value + attrs;
+      return readCookieRaw() === value;
+    } catch (_) {
+      cookieOk = false;
+      return false;
+    }
+  }
+
+  function parseState(text) {
+    if (!text) return null;
+    try {
+      const raw = JSON.parse(text);
+      return raw && typeof raw === "object" ? raw : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function readLoads() {
+    const meta = { count: 0, first: null, history: [] };
+    if (!storageOk) return meta;
+    try {
+      const raw = JSON.parse(localStorage.getItem(LOADS_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        meta.count = Math.max(0, Math.floor(Number(raw.count) || 0));
+        meta.first = Number.isFinite(Number(raw.first)) ? Number(raw.first) : null;
+        if (Array.isArray(raw.history)) {
+          meta.history = raw.history.filter((v) => Number.isFinite(Number(v))).map(Number).slice(-30);
+        }
+      }
+    } catch (_) {}
+    return meta;
+  }
+
+  function recordLoad(now) {
+    const meta = readLoads();
+    meta.count += 1;
+    if (!meta.first) meta.first = now;
+    meta.history.push(now);
+    if (meta.history.length > 30) meta.history = meta.history.slice(-30);
+    if (storageOk) {
+      try {
+        localStorage.setItem(LOADS_KEY, JSON.stringify(meta));
+      } catch (_) {
+        storageOk = false;
+      }
+    }
+    return meta;
+  }
+
+  function saveNow() {
+    savedAt = Date.now();
+    let wrote = false;
+    if (storageOk) {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        wrote = true;
+      } catch (_) {
+        storageOk = false;
+      }
+    }
+    if (cookieOk && writeCookie()) wrote = true;
+    if (!wrote && !noMemoryWarned) {
+      noMemoryWarned = true;
+      showMessage("SEM MEMÓRIA!", false);
+    }
+  }
+
+  function persistOnly() {
+    Sim.advance(state, Date.now());
+    saveNow();
+  }
+
+  function loadStateAt(now) {
+    const out = {
+      state: Sim.createState(now),
+      awayMs: 0,
+      first: true,
+      corrupt: false
+    };
+    let fromLocal = null;
+    let fromCookie = null;
+    let localHadText = false;
+    if (storageOk) {
+      try {
+        const text = localStorage.getItem(SAVE_KEY);
+        if (text) {
+          localHadText = true;
+          fromLocal = parseState(text);
+        }
+      } catch (_) {}
+    }
+    try {
+      const encoded = readCookieRaw();
+      if (encoded) fromCookie = parseState(decodeURIComponent(encoded));
+    } catch (_) {}
+
+    let raw = fromLocal || fromCookie;
+    if (fromLocal && fromCookie) {
+      raw = (Number(fromCookie.lastTickAt) || 0) > (Number(fromLocal.lastTickAt) || 0) ? fromCookie : fromLocal;
+    }
+    if (!raw) {
+      if (localHadText) out.corrupt = true;
+      return out;
+    }
+    out.state = Sim.normalize(raw, now);
+    out.awayMs = Math.max(0, now - out.state.lastTickAt);
+    out.first = false;
+    out.corrupt = false;
+    out.source = raw === fromCookie && fromCookie ? "cookie" : "local";
+    Sim.advance(out.state, now);
+    return out;
+  }
+
+  // ---------- sprites ----------
+
+  function canvasFor(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+
+  function compileMap(rows, drawEyes) {
+    const h = rows.length;
+    const w = rows.reduce((m, row) => Math.max(m, row.length), 0);
+    const c = canvasFor(w, h);
+    const g = c.getContext("2d");
+    g.fillStyle = INK;
+    let maxY = -1;
+    for (let y = 0; y < h; y++) {
+      const row = rows[y];
+      for (let x = 0; x < row.length; x++) {
+        const ch = row[x];
+        if (ch === "#" || (drawEyes !== false && ch === "E")) {
+          g.fillRect(x, y, 1, 1);
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    return { img: c, w, h, maxY };
+  }
+
+  function eyeGroups(rows) {
+    const cells = new Set();
+    for (let y = 0; y < rows.length; y++) {
+      for (let x = 0; x < rows[y].length; x++) {
+        if (rows[y][x] === "E") cells.add(x + "," + y);
+      }
+    }
+    const seen = new Set();
+    const groups = [];
+    for (const key of cells) {
+      if (seen.has(key)) continue;
+      const stack = [key];
+      seen.add(key);
+      const group = [];
+      while (stack.length) {
+        const cur = stack.pop();
+        const [x, y] = cur.split(",").map(Number);
+        group.push([x, y]);
+        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const next = (x + dx) + "," + (y + dy);
+          if (cells.has(next) && !seen.has(next)) {
+            seen.add(next);
+            stack.push(next);
+          }
+        }
+      }
+      groups.push(group);
+    }
+    return groups;
+  }
+
+  function compileBlink(rows) {
+    const h = rows.length;
+    const w = rows.reduce((m, row) => Math.max(m, row.length), 0);
+    const c = canvasFor(w, h);
+    const g = c.getContext("2d");
+    g.fillStyle = INK;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < rows[y].length; x++) {
+        if (rows[y][x] === "#") g.fillRect(x, y, 1, 1);
+      }
+    }
+    for (const group of eyeGroups(rows)) {
+      let x0 = Infinity;
+      let x1 = -Infinity;
+      let y1 = -Infinity;
+      for (const [x, y] of group) {
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+        y1 = Math.max(y1, y);
+      }
+      g.fillRect(x0, y1, x1 - x0 + 1, 1);
+    }
+    return { img: c, w, h };
+  }
+
+  function compileCreature(rows) {
+    const normal = compileMap(rows, true);
+    const blink = compileBlink(rows);
+    return {
+      normal: normal.img, blink: blink.img,
+      w: normal.w, h: normal.h, maxY: normal.maxY
+    };
+  }
+
+  function compileHalo(rows) {
+    const h = rows.length;
+    const w = rows.reduce((m, row) => Math.max(m, row.length), 0);
+    const c = canvasFor(w, h);
+    const g = c.getContext("2d");
+    g.fillStyle = LCD;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < rows[y].length; x++) {
+        if (rows[y][x] === "#" || rows[y][x] === "E") g.fillRect(x, y, 1, 1);
+      }
+    }
+    return { img: c, w, h };
+  }
+
+  function buildArt() {
+    for (const [name, rows] of Object.entries(Sprites.creatures)) {
+      ART.creatures[name] = compileCreature(rows);
+    }
+    for (const [name, rows] of Object.entries(Sprites.icons)) {
+      ART.icons[name] = compileMap(rows, false);
+    }
+    ART.icons.heartHalo = compileHalo(Sprites.icons.heart);
+  }
+
+  // ---------- DOM / desenho ----------
+
+  function buildMeters() {
+    for (const statEl of document.querySelectorAll(".stat")) {
+      const meter = statEl.querySelector(".meter");
+      if (!meter) continue;
+      for (let i = 0; i < 10; i++) meter.appendChild(document.createElement("i"));
+    }
+  }
+
+  function fitCanvas() {
+    const scene = $("scene");
+    if (!scene || !screen) return;
+    const w = scene.clientWidth;
+    const h = scene.clientHeight;
+    if (w < 2 || h < 2) return;
+    const scale = Math.min(w / CW, h / CH);
+    screen.style.width = Math.max(1, Math.floor(CW * scale)) + "px";
+    screen.style.height = Math.max(1, Math.floor(CH * scale)) + "px";
+  }
+
+  function drawScene(now) {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, CW, CH);
+    ctx.imageSmoothingEnabled = false;
+
+    const stage = Sim.stageAt(state, now);
+    const sleeping = Sim.isSleeping(state, now);
+    const night = Sim.isNight(now);
+    const petKey = stage === "dead"
+      ? "tombstone"
+      : stage === "egg"
+        ? (now - state.bornAt >= Sim.TIMES.EGG - 60000 ? "egg_cracked" : "egg")
+        : stage === "adult"
+          ? (state.adultVariant === "scruffy" ? "adult_scruffy" : "adult_good")
+          : stage;
+    const pet = ART.creatures[petKey];
+
+    // céu / lua / sol (escondidos durante o brincar para não brigar com o HUD)
+    if (!mini) {
+      const sky = night ? ART.icons.moon : ART.icons.sun;
+      if (sky) {
+        ctx.drawImage(sky.img, CW - sky.w - 3, 3, sky.w, sky.h);
+      }
+      if (night) {
+        ctx.fillStyle = INK;
+        for (const [x, y] of [[131, 21], [143, 29], [122, 12], [151, 18]]) {
+          ctx.fillRect(x, y, 1, 1);
+          ctx.fillRect(x - 1, y, 1, 1);
+          ctx.fillRect(x + 1, y, 1, 1);
+          ctx.fillRect(x, y - 1, 1, 1);
+          ctx.fillRect(x, y + 1, 1, 1);
+        }
+      }
+    }
+
+    // chão
+    ctx.fillStyle = INK;
+    ctx.fillRect(0, GROUND, CW, 1);
+    ctx.fillRect(33, GROUND - 3, 1, 3);
+    ctx.fillRect(35, GROUND - 2, 1, 2);
+    ctx.fillRect(119, GROUND - 3, 1, 3);
+    ctx.fillRect(121, GROUND - 2, 1, 2);
+    ctx.fillRect(151, GROUND - 2, 1, 2);
+
+    // bichinho
+    if (pet) {
+      const w = pet.w * PET_SCALE;
+      const h = pet.h * PET_SCALE;
+      const x = Math.round(CW / 2 - w / 2);
+      const bottomY = GROUND - (pet.maxY + 1) * PET_SCALE;
+      const bob = (stage !== "dead" && stage !== "egg" && !mini && (animFrame % 4) < 2) ? -1 : 0;
+      const img = (sleeping || (blinkNow && stage !== "dead" && stage !== "egg")) ? pet.blink : pet.normal;
+      ctx.drawImage(img, x, bottomY + bob, w, h);
+    }
+
+    // cocôs
+    const poop = ART.icons.poop;
+    if (poop) {
+      const pw = poop.w * ICON_SCALE;
+      const ph = poop.h * ICON_SCALE;
+      const spots = [5, 31, 130];
+      for (let i = 0; i < state.poop && i < spots.length; i++) {
+        ctx.drawImage(poop.img, spots[i], GROUND - ph, pw, ph);
+      }
+    }
+
+    // alvo do brincar
+    if (mini && mini.target) {
+      const heart = ART.icons.heart;
+      if (heart) {
+        const t = mini.target;
+        const halo = ART.icons.heartHalo;
+        if (halo) {
+          ctx.drawImage(halo.img, t.x - 2, t.y - 2,
+            heart.w * HEART_SCALE + 4, heart.h * HEART_SCALE + 4);
+        }
+        ctx.drawImage(heart.img, t.x, t.y, heart.w * HEART_SCALE, heart.h * HEART_SCALE);
+      }
+    }
+  }
+
+  // ---------- textos ----------
+
+  function fmtAge(ms) {
+    if (ms < 0) ms = 0;
+    const min = Math.floor(ms / Sim.MIN);
+    if (min < 1) return "0m";
+    if (min < 60) return min + "m";
+    const h = Math.floor(min / 60);
+    if (h < 24) return h + "h";
+    return Math.floor(h / 24) + "d " + (h % 24) + "h";
+  }
+
+  function showMessage(text, sticky) {
+    const b = $("bubble");
+    if (!b) return;
+    if (!text) {
+      b.textContent = "";
+      b.classList.add("hidden");
+      if (messageTimer) {
+        clearTimeout(messageTimer);
+        messageTimer = null;
+      }
+      return;
+    }
+    b.textContent = text;
+    b.classList.remove("hidden");
+    if (messageTimer) {
+      clearTimeout(messageTimer);
+      messageTimer = null;
+    }
+    if (!sticky) {
+      messageTimer = setTimeout(() => {
+        if (b.textContent === text) b.classList.add("hidden");
+        messageTimer = null;
+      }, 2400);
+    }
+  }
+
+  function initialMessage(now) {
+    if (!storageOk && !cookieOk) return "SEM MEMÓRIA!";
+    if (firstRun) return "UM OVO APARECEU!";
+    if (state.dead) return "";
+    const stage = Sim.stageAt(state, now);
+    if (stage === "egg") return "TÁ CHOCANDO...";
+    if (state.sick) return "TÔ DOENTE...";
+    if (Sim.isSleeping(state, now)) return "Zzz...";
+    if (awayMs > 2 * Sim.HOUR) return "QUE SAUDADE!";
+    if (state.food < 20) return "TÔ COM FOME!";
+    if (state.happy < 20) return "TÔ TRISTONHO...";
+    if (state.clean < 20) return "TÔ SUJO...";
+    return "";
+  }
+
+  // ---------- interface ----------
+
+  function updateHud() {
+    const el = $("gameHud");
+    if (!el) return;
+    if (!mini) {
+      el.classList.add("hidden");
+      return;
+    }
+    const left = Math.max(0, Math.ceil((MINI_MS - (performance.now() - mini.startedAt)) / 1000));
+    el.textContent = "♥ " + mini.score + " · " + left + "s";
+    el.classList.remove("hidden");
+  }
+
+  function updateUI(now) {
+    const stage = Sim.stageAt(state, now);
+    const sleeping = Sim.isSleeping(state, now);
+    const dead = stage === "dead";
+    const egg = stage === "egg";
+
+    $("stageLabel").textContent = STAGE_LABEL[stage] || stage;
+    $("ageLabel").textContent = fmtAge(now - state.bornAt);
+
+    const sleepFlag = $("sleepFlag");
+    const sickFlag = $("sickFlag");
+    if (sleepFlag) sleepFlag.classList.toggle("hidden", !(sleeping && !dead && !egg));
+    if (sickFlag) sickFlag.classList.toggle("hidden", !(state.sick && !dead && !egg));
+    if (sickFlag) sickFlag.classList.toggle("sick", state.sick && !dead && !egg);
+
+    for (const statEl of document.querySelectorAll(".stat")) {
+      const key = statEl.dataset.stat;
+      const value = Sim.clamp(Number(state[key]) || 0, 0, 100);
+      const cells = statEl.querySelectorAll(".meter i");
+      const on = Math.round(value / 10);
+      cells.forEach((cell, i) => cell.classList.toggle("on", i < on));
+      statEl.classList.toggle("low", value < 25 && !dead && !egg);
+      if (statEl.setAttribute) {
+        statEl.setAttribute("aria-valuemin", "0");
+        statEl.setAttribute("aria-valuemax", "100");
+        statEl.setAttribute("aria-valuenow", String(Math.round(value)));
+      }
+    }
+
+    const zzz = $("zzz");
+    if (zzz) zzz.classList.toggle("hidden", !(sleeping && !dead && !egg && !mini));
+
+    const actions = $("actions");
+    const restart = $("restartBtn");
+    if (actions) actions.classList.toggle("hidden", dead);
+    if (restart) restart.classList.toggle("hidden", !dead);
+
+    const locked = !!mini || egg || dead;
+    for (const btn of document.querySelectorAll("#actions button")) {
+      btn.disabled = locked;
+    }
+    if (restart) restart.disabled = !!mini;
+
+    document.body.classList.toggle("is-egg", egg);
+    document.body.classList.toggle("is-dead", dead);
+    document.body.classList.toggle("playing", !!mini);
+
+    if (mini) updateHud();
+  }
+
+  function syncTracking(now) {
+    last.stage = Sim.stageAt(state, now);
+    last.sick = !!state.sick;
+    last.dead = !!state.dead;
+    last.sleeping = Sim.isSleeping(state, now);
+  }
+
+  function tick() {
+    const now = Date.now();
+    Sim.advance(state, now);
+    const stage = Sim.stageAt(state, now);
+    const sleeping = Sim.isSleeping(state, now);
+
+    if (last.stage !== stage) {
+      const msg = STAGE_MSG[stage];
+      if (msg && !mini) showMessage(msg, false);
+      last.stage = stage;
+    }
+    if (!last.sick && state.sick && !mini) showMessage("TÔ DOENTE...", false);
+    if (!last.sleeping && sleeping && !mini && stage !== "egg" && !state.dead) {
+      showMessage("BOA NOITE, Zzz...", false);
+    }
+    if (last.sleeping && !sleeping && !mini && !state.dead) {
+      showMessage("BOM DIA!", false);
+    }
+
+    last.sick = !!state.sick;
+    last.dead = !!state.dead;
+    last.sleeping = sleeping;
+
+    if (mini && performance.now() - mini.startedAt >= MINI_MS) {
+      finishMini(now);
+    } else {
+      updateUI(now);
+    }
+    if (mini) updateHud();
+    if (Date.now() - savedAt > 30000) saveNow();
+    if (!$("debug").classList.contains("hidden")) renderDebug();
+  }
+
+  function animate() {
+    if (document.hidden) return;
+    animFrame = (animFrame + 1) % 100000;
+    blinkNow = (animFrame % 14 === 0);
+    drawScene(Date.now());
+  }
+
+  // ---------- ações ----------
+
+  function doAction(name) {
+    if (mini) return;
+    const now = Date.now();
+    if (name === "play") {
+      const check = Sim.canPlay(state, now);
+      saveNow();
+      syncTracking(now);
+      if (!check.ok) {
+        showMessage(check.msg, false);
+        updateUI(now);
+        drawScene(now);
+        return;
+      }
+      startMini(now);
+      return;
+    }
+    const result = Sim.action(state, name, now);
+    saveNow();
+    syncTracking(now);
+    showMessage(result.msg, false);
+    updateUI(now);
+    drawScene(now);
+  }
+
+  function startMini(now) {
+    mini = { score: 0, startedAt: performance.now(), target: newTarget() };
+    showMessage("TOQUE NO CORAÇÃO!", true);
+    updateUI(now);
+    drawScene(now);
+  }
+
+  function newTarget() {
+    const heart = ART.icons.heart;
+    const w = (heart ? heart.w : 9) * HEART_SCALE;
+    const h = (heart ? heart.h : 8) * HEART_SCALE;
+    const minX = 10;
+    const maxX = Math.max(minX, CW - 10 - w);
+    const minY = 34;
+    const maxY = Math.max(minY, GROUND - 12 - h);
+    return {
+      x: Math.round(minX + Math.random() * (maxX - minX)),
+      y: Math.round(minY + Math.random() * (maxY - minY)),
+      w, h
+    };
+  }
+
+  function onCanvasPoint(ev) {
+    if (!mini) return;
+    ev.preventDefault();
+    const rect = screen.getBoundingClientRect();
+    const x = (ev.clientX - rect.left) * (CW / rect.width);
+    const y = (ev.clientY - rect.top) * (CH / rect.height);
+    const t = mini.target;
+    if (x >= t.x - 4 && x <= t.x + t.w + 4 && y >= t.y - 4 && y <= t.y + t.h + 4) {
+      mini.score += 1;
+      mini.target = newTarget();
+      updateHud();
+      drawScene(Date.now());
+    }
+  }
+
+  function finishMini(now) {
+    if (!mini) return;
+    const score = mini.score;
+    mini = null;
+    const result = Sim.finishPlay(state, now, score);
+    saveNow();
+    syncTracking(now);
+    showMessage(result.ok ? result.msg : "...", false);
+    updateUI(now);
+    drawScene(now);
+    updateHud();
+  }
+
+  function restart() {
+    if (mini) return;
+    const now = Date.now();
+    state = Sim.newEgg(state, now);
+    syncTracking(now);
+    saveNow();
+    showMessage("UM OVO APARECEU!", false);
+    updateUI(now);
+    drawScene(now);
+  }
+
+  // ---------- diagnóstico ----------
+
+  function intervalText(ms) {
+    if (ms < Sim.MIN) return Math.round(ms / 1000) + "s";
+    if (ms < Sim.HOUR) return Math.round(ms / Sim.MIN) + "m";
+    return (ms / Sim.HOUR).toFixed(1) + "h";
+  }
+
+  function renderDebug() {
+    const now = Date.now();
+    const stage = Sim.stageAt(state, now);
+    const hist = loadsMeta.history || [];
+    const gaps = [];
+    for (let i = 1; i < hist.length; i++) gaps.push(hist[i] - hist[i - 1]);
+    const recent = gaps.slice(-6).map(intervalText);
+    const lines = [
+      "ABERTURAS: " + loadsMeta.count,
+      "INTERVALOS: " + (recent.length ? recent.join(", ") : "—"),
+      "TELA: " + window.innerWidth + "×" + window.innerHeight + " @" + (window.devicePixelRatio || 1),
+      "ARMAZENAMENTO: local " + (storageOk ? "ok" : "falhou") + " · cookie " + (cookieOk ? "ok" : "falhou"),
+      "ORIGEM: " + loadSource,
+      "SITUAÇÃO: " + (STAGE_LABEL[stage] || stage) + " · " + fmtAge(now - state.bornAt),
+      "COMIDA " + state.food.toFixed(1) + " · FELIZ " + state.happy.toFixed(1) +
+        " · LIMPO " + state.clean.toFixed(1) + " · SAÚDE " + state.health.toFixed(1),
+      "COCÔ " + state.poop + " · DOENTE " + (state.sick ? "sim" : "não") +
+        " · SONO " + (Sim.isSleeping(state, now) ? "sim" : "não"),
+      "CUIDADO " + Math.round(state.careGood) + "/" + Math.round(state.careBad) +
+        " · VARIANTE " + (state.adultVariant || "—") + " · GERAÇÃO " + state.gen,
+      "SAÚDE ZERO HÁ " + (state.dyingMs / Sim.HOUR).toFixed(1) + "h",
+      "NASCIMENTO " + new Date(state.bornAt).toLocaleString("pt-BR"),
+      "ÚLTIMO TICK " + new Date(state.lastTickAt).toLocaleString("pt-BR"),
+      "SAVE CORROMPIDO: " + (corruptSave ? "sim" : "não")
+    ];
+    const pre = $("debugInfo");
+    if (pre) pre.textContent = lines.join("\n");
+  }
+
+  function openDebug() {
+    if (mini) return;
+    $("debug").classList.remove("hidden");
+    renderDebug();
+  }
+
+  function closeDebug() {
+    $("debug").classList.add("hidden");
+    tick();
+    drawScene(Date.now());
+  }
+
+  function debugWarp(ms) {
+    if (mini || !(ms > 0)) return;
+    Sim.warp(state, ms);
+    syncTracking(Date.now());
+    saveNow();
+    updateUI(Date.now());
+    drawScene(Date.now());
+    renderDebug();
+  }
+
+  // ---------- eventos ----------
+
+  function attachEvents() {
+    for (const btn of document.querySelectorAll("#actions button")) {
+      btn.addEventListener("click", () => doAction(btn.dataset.action));
+    }
+    const restartBtn = $("restartBtn");
+    if (restartBtn) restartBtn.addEventListener("click", restart);
+
+    screen.addEventListener("pointerdown", onCanvasPoint);
+    if (!window.PointerEvent) screen.addEventListener("click", onCanvasPoint);
+
+    const statusBtn = $("statusBtn");
+    if (statusBtn) {
+      statusBtn.addEventListener("click", () => {
+        if (mini) return;
+        const t = performance.now();
+        statusTaps = statusTaps.filter((s) => t - s < 2500);
+        statusTaps.push(t);
+        if (statusTaps.length >= 5) {
+          statusTaps = [];
+          openDebug();
+        }
+      });
+    }
+
+    for (const btn of document.querySelectorAll("[data-warp]")) {
+      btn.addEventListener("click", () => debugWarp(Number(btn.dataset.warp)));
+    }
+    const debugReset = $("debugReset");
+    if (debugReset) {
+      debugReset.addEventListener("click", () => {
+        if (mini) return;
+        state = Sim.newEgg(state, Date.now());
+        syncTracking(Date.now());
+        saveNow();
+        updateUI(Date.now());
+        drawScene(Date.now());
+        renderDebug();
+      });
+    }
+    const debugClose = $("debugClose");
+    if (debugClose) debugClose.addEventListener("click", closeDebug);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        persistOnly();
+      } else {
+        tick();
+        fitCanvas();
+        drawScene(Date.now());
+      }
+    });
+    window.addEventListener("pagehide", persistOnly);
+    window.addEventListener("beforeunload", persistOnly);
+    window.addEventListener("resize", () => {
+      fitCanvas();
+      drawScene(Date.now());
+    });
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(() => {
+        fitCanvas();
+        drawScene(Date.now());
+      }).observe($("scene"));
+    }
+    document.addEventListener("contextmenu", (ev) => ev.preventDefault());
+  }
+
+  function init() {
+    storageOk = testStorage();
+    cookieOk = testCookies();
+    const now = Date.now();
+    const loaded = loadStateAt(now);
+    state = loaded.state;
+    awayMs = loaded.awayMs;
+    firstRun = loaded.first;
+    corruptSave = loaded.corrupt;
+    loadSource = loaded.source || "novo";
+    loadsMeta = recordLoad(now);
+    savedAt = now;
+
+    buildArt();
+    buildMeters();
+    attachEvents();
+    syncTracking(now);
+    fitCanvas();
+    updateUI(now);
+    drawScene(now);
+    saveNow();
+
+    const msg = initialMessage(now);
+    if (msg) showMessage(msg, false);
+
+    setInterval(tick, 1000);
+    setInterval(animate, 500);
+
+    if (navigator.storage && navigator.storage.persist) {
+      try { navigator.storage.persist().catch(() => {}); } catch (_) {}
+    }
+    try {
+      if (new URLSearchParams(location.search).get("debug") === "1") openDebug();
+    } catch (_) {}
+  }
+
+  try {
+    init();
+  } catch (err) {
+    const b = $("bubble");
+    if (b) {
+      b.textContent = "ERRO: " + (err && err.message ? err.message : err);
+      b.classList.remove("hidden");
+    }
+    if (window.console) console.error(err);
+  }
+})();
+
+</script>
+</body>
+</html>

@@ -101,6 +101,10 @@ GitHub Pages não executa servidor: o estado continua no WebView. Para
 sincronizar capa e tela interna ou sobreviver a um WebView que limpa tudo,
 seria preciso uma API (um backend, ou o próprio servidor).
 
+Para subir manualmente sem os arquivos soltos, `npm run build` gera
+`dist/index.html`: um arquivo único, com CSS, sprites, jogo e favicon
+embutidos. Basta renomeá-lo para `index.html` no repositório.
+
 ### Servidor
 
 A alternativa é uma rota estática no proxy HTTPS (`exemplo.invalid`,
@@ -115,6 +119,7 @@ já existem.
 - `sprites.js` — mapas de pixels das criaturas e ícones.
 - `tests/sim.test.js`, `tests/game.smoke.test.js` — testes.
 - `preview/` — capturas geradas com o Chromium local.
+- `build.js` / `dist/index.html` — build de arquivo único.
 - `probe/` — sonda antiga (opcional).
 
 ## Próximos passos
