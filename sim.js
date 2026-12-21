@@ -33,6 +33,34 @@
   const CHUNK_MS = MIN;
   const MAX_POOP = 3;
 
+  const SPECIES = {
+    blob: {
+      id: "blob",
+      name: "Bichinho",
+      trait: "Dócil: brincar rende +15% de felicidade.",
+      spritePrefix: "",
+      foodDecay: 1,
+      sickHungryMin: SICK_HUNGRY_MIN,
+      sickDirtyMin: SICK_DIRTY_MIN,
+      playBoost: 1.15
+    },
+    dino: {
+      id: "dino",
+      name: "Dino",
+      trait: "Esfomeado e casca grossa: come 30% mais rápido e demora 50% mais para ficar doente.",
+      spritePrefix: "dino_",
+      foodDecay: 1.3,
+      sickHungryMin: 360,
+      sickDirtyMin: 270,
+      playBoost: 1
+    }
+  };
+  const DEFAULT_SPECIES = "blob";
+
+  function speciesOf(state) {
+    return SPECIES[state && state.species] || SPECIES[DEFAULT_SPECIES];
+  }
+
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
   }
@@ -41,9 +69,11 @@
     return typeof v === "number" && Number.isFinite(v) ? v : fallback;
   }
 
-  function createState(now) {
+  function createState(now, species) {
+    const id = SPECIES[species] ? species : DEFAULT_SPECIES;
     return {
       v: 1,
+      species: id,
       bornAt: now,
       lastTickAt: now,
       gen: 1,
@@ -74,6 +104,7 @@
 
     const s = Object.assign({}, base, raw);
     s.v = 1;
+    s.species = SPECIES[raw.species] ? raw.species : DEFAULT_SPECIES;
     s.bornAt = finite(s.bornAt, now);
     if (s.bornAt > now + MIN) s.bornAt = now;
     s.lastTickAt = finite(s.lastTickAt, now);
@@ -143,8 +174,9 @@
     const dtH = dtMs / HOUR;
     const dtMin = dtMs / MIN;
     const sleepFactor = sleeping ? 0.18 : 1;
+    const sp = speciesOf(state);
 
-    const foodRate = 4.5 * sleepFactor;
+    const foodRate = 4.5 * sp.foodDecay * sleepFactor;
     let happyRate = 3 * sleepFactor;
     if (state.food < 30) happyRate += 2;
     if (state.poop > 0) happyRate += 1.5;
@@ -170,7 +202,7 @@
     else state.hungryMin = 0;
     if (state.poop > 0 && state.clean < 10) state.dirtyMin += dtMin;
     else state.dirtyMin = 0;
-    if (!state.sick && (state.hungryMin >= SICK_HUNGRY_MIN || state.dirtyMin >= SICK_DIRTY_MIN)) {
+    if (!state.sick && (state.hungryMin >= sp.sickHungryMin || state.dirtyMin >= sp.sickDirtyMin)) {
       state.sick = true;
     }
 
@@ -301,14 +333,17 @@
     if (stage === "dead" || stage === "egg") return { ok: false, msg: "..." };
     wakeForAction(state, now);
     const hits = Math.max(0, Math.floor(finite(score, 0)));
-    state.happy = Math.min(100, state.happy + Math.min(30, 6 + hits * 4));
+    const sp = speciesOf(state);
+    const gain = Math.min(30, Math.round((6 + hits * 4) * sp.playBoost));
+    state.happy = Math.min(100, state.happy + gain);
     state.lastPlayAt = now;
     return { ok: true, msg: hits > 0 ? "DIVERTIDO!" : "QUASE..." };
   }
 
-  function newEgg(state, now) {
+  function newEgg(state, now, species) {
     const gen = state && Number.isFinite(state.gen) ? state.gen + 1 : 1;
-    const fresh = createState(now);
+    const id = species && SPECIES[species] ? species : (state ? speciesOf(state).id : DEFAULT_SPECIES);
+    const fresh = createState(now, id);
     fresh.gen = gen;
     return fresh;
   }
@@ -325,7 +360,7 @@
   return {
     MIN, HOUR, DAY, TIMES, SLEEP_FROM, SLEEP_TO,
     POOP_EVERY_MIN, SICK_HUNGRY_MIN, SICK_DIRTY_MIN, MAX_POOP,
-    createState, normalize, advance, action, canPlay, finishPlay, warp, newEgg,
+    SPECIES, speciesOf, createState, normalize, advance, action, canPlay, finishPlay, warp, newEgg,
     stageAt, isNight, isSleeping, nextMorning, careVariant, ageSinceHatch, clamp
   };
 });

@@ -11,8 +11,8 @@ function at(h, m = 0, day = 1) {
 }
 
 // Bicho já fora do ovo, com o relógio parado em `now`.
-function hatched(now, patch = {}) {
-  const s = Sim.createState(now - Sim.TIMES.EGG - HOUR);
+function hatched(now, patch = {}, species = "blob") {
+  const s = Sim.createState(now - Sim.TIMES.EGG - HOUR, species);
   s.lastTickAt = now;
   Object.assign(s, { food: 100, happy: 100, clean: 100, health: 100 }, patch);
   return s;
@@ -198,4 +198,62 @@ test("normalize preenche campos faltantes e não confia em lixo", () => {
   assert.equal(s.sick, true);
   assert.equal(s.gen, 1);
   assert.equal(s.v, 1);
+  assert.equal(s.species, "blob");
+});
+
+test("espécies: estado padrão é Bichinho; dino é aceito e preservado", () => {
+  const noon = at(12);
+  assert.equal(Sim.createState(noon).species, "blob");
+  const dino = Sim.createState(noon, "dino");
+  assert.equal(dino.species, "dino");
+  assert.equal(Sim.speciesOf(dino).name, "Dino");
+  assert.equal(Sim.normalize({ species: "dino" }, noon).species, "dino");
+  assert.equal(Sim.normalize({ species: "alien" }, noon).species, "blob");
+  assert.equal(Sim.normalize({}, noon).species, "blob");
+});
+
+test("dino come mais: a comida cai cerca de 30% mais rápido", () => {
+  const noon = at(12);
+  const bichinho = hatched(noon, { food: 100 }, "blob");
+  const dino = hatched(noon, { food: 100 }, "dino");
+  Sim.advance(bichinho, noon + HOUR);
+  Sim.advance(dino, noon + HOUR);
+  const dropB = 100 - bichinho.food;
+  const dropD = 100 - dino.food;
+  assert.ok(Math.abs(dropB - 4.5) < 0.01, "dropB=" + dropB);
+  assert.ok(Math.abs(dropD - 4.5 * 1.3) < 0.02, "dropD=" + dropD);
+});
+
+test("dino demora mais para ficar doente por fome", () => {
+  const noon = at(12);
+  const bichinho = hatched(noon, { food: 0, happy: 50, clean: 100 }, "blob");
+  const dino = hatched(noon, { food: 0, happy: 50, clean: 100 }, "dino");
+  Sim.advance(bichinho, noon + 4 * HOUR);
+  Sim.advance(dino, noon + 4 * HOUR);
+  assert.equal(bichinho.sick, true);
+  assert.equal(dino.sick, false);
+  Sim.advance(dino, noon + 6 * HOUR);
+  assert.equal(dino.sick, true);
+});
+
+test("bichinho dócil: brincar rende mais felicidade que no dino", () => {
+  const noon = at(12);
+  const bichinho = hatched(noon, { happy: 50 }, "blob");
+  const dino = hatched(noon, { happy: 50 }, "dino");
+  Sim.finishPlay(bichinho, noon, 3);
+  Sim.finishPlay(dino, noon, 3);
+  assert.ok(bichinho.happy > dino.happy);
+  assert.equal(Sim.speciesOf(bichinho).playBoost, 1.15);
+  assert.equal(Sim.speciesOf(dino).playBoost, 1);
+});
+
+test("novo ovo pode trocar a espécie mantendo a geração", () => {
+  const noon = at(12);
+  const old = hatched(noon, {}, "dino");
+  old.gen = 4;
+  const fresh = Sim.newEgg(old, noon + 1000, "blob");
+  assert.equal(fresh.species, "blob");
+  assert.equal(fresh.gen, 5);
+  assert.equal(Sim.stageAt(fresh, noon + 1000), "egg");
+  assert.equal(Sim.newEgg(old, noon + 1000).species, "dino");
 });

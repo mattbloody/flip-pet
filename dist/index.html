@@ -244,6 +244,104 @@
     border-radius: 4px;
   }
   .debug-buttons button:active { background: #b6ff6b; color: #0a1307; }
+  #speciesPicker {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+    background: rgba(7, 12, 5, .94);
+  }
+  #speciesPicker .panel {
+    width: min(100%, 400px);
+    max-height: 100%;
+    overflow-y: auto;
+    background: var(--lcd);
+    color: var(--ink);
+    border: 2px solid #10190b;
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.5), inset 0 0 0 1px rgba(29,42,18,.2);
+  }
+  #speciesPicker h2 {
+    margin: 0;
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  #speciesPicker .pick-hint {
+    margin: 0;
+    text-align: center;
+    font-size: 9px;
+    line-height: 1.25;
+    opacity: .8;
+  }
+  #pickerChoices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .choice {
+    appearance: none;
+    min-width: 0;
+    border: 2px solid var(--ink);
+    border-radius: 9px;
+    padding: 7px 5px 6px;
+    background: transparent;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    touch-action: manipulation;
+    cursor: pointer;
+    font: inherit;
+  }
+  .choice .previews {
+    display: flex;
+    gap: 5px;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .choice canvas {
+    display: block;
+    width: clamp(48px, 15vw, 64px);
+    height: clamp(48px, 15vw, 64px);
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  .choice .name {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  .choice .trait {
+    font-size: 7.5px;
+    line-height: 1.25;
+    text-align: center;
+    min-height: 3.75em;
+  }
+  .choice:active { background: var(--ink); color: var(--lcd); }
+  #pickerCancel {
+    appearance: none;
+    align-self: center;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 9px;
+    text-decoration: underline;
+    padding: 2px 8px;
+    cursor: pointer;
+  }
   @media (max-height: 330px) {
     #device { padding: 4px; gap: 4px; border-radius: 18px; }
     #lcd { padding: 4px; gap: 3px; }
@@ -296,6 +394,14 @@
   </div>
   <button id="restartBtn" type="button" class="hidden">NOVO OVO</button>
 </div>
+<div id="speciesPicker" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+  <div class="panel">
+    <h2 id="pickerTitle">ESCOLHA SEU OVO</h2>
+    <p class="pick-hint">Cada espécie tem um jeito.</p>
+    <div id="pickerChoices"></div>
+    <button id="pickerCancel" type="button" class="hidden">CANCELAR</button>
+  </div>
+</div>
 <div id="debug" class="hidden">
   <h1>DIAGNÓSTICO</h1>
   <pre id="debugInfo"></pre>
@@ -344,6 +450,34 @@
   const CHUNK_MS = MIN;
   const MAX_POOP = 3;
 
+  const SPECIES = {
+    blob: {
+      id: "blob",
+      name: "Bichinho",
+      trait: "Dócil: brincar rende +15% de felicidade.",
+      spritePrefix: "",
+      foodDecay: 1,
+      sickHungryMin: SICK_HUNGRY_MIN,
+      sickDirtyMin: SICK_DIRTY_MIN,
+      playBoost: 1.15
+    },
+    dino: {
+      id: "dino",
+      name: "Dino",
+      trait: "Esfomeado e casca grossa: come 30% mais rápido e demora 50% mais para ficar doente.",
+      spritePrefix: "dino_",
+      foodDecay: 1.3,
+      sickHungryMin: 360,
+      sickDirtyMin: 270,
+      playBoost: 1
+    }
+  };
+  const DEFAULT_SPECIES = "blob";
+
+  function speciesOf(state) {
+    return SPECIES[state && state.species] || SPECIES[DEFAULT_SPECIES];
+  }
+
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
   }
@@ -352,9 +486,11 @@
     return typeof v === "number" && Number.isFinite(v) ? v : fallback;
   }
 
-  function createState(now) {
+  function createState(now, species) {
+    const id = SPECIES[species] ? species : DEFAULT_SPECIES;
     return {
       v: 1,
+      species: id,
       bornAt: now,
       lastTickAt: now,
       gen: 1,
@@ -385,6 +521,7 @@
 
     const s = Object.assign({}, base, raw);
     s.v = 1;
+    s.species = SPECIES[raw.species] ? raw.species : DEFAULT_SPECIES;
     s.bornAt = finite(s.bornAt, now);
     if (s.bornAt > now + MIN) s.bornAt = now;
     s.lastTickAt = finite(s.lastTickAt, now);
@@ -454,8 +591,9 @@
     const dtH = dtMs / HOUR;
     const dtMin = dtMs / MIN;
     const sleepFactor = sleeping ? 0.18 : 1;
+    const sp = speciesOf(state);
 
-    const foodRate = 4.5 * sleepFactor;
+    const foodRate = 4.5 * sp.foodDecay * sleepFactor;
     let happyRate = 3 * sleepFactor;
     if (state.food < 30) happyRate += 2;
     if (state.poop > 0) happyRate += 1.5;
@@ -481,7 +619,7 @@
     else state.hungryMin = 0;
     if (state.poop > 0 && state.clean < 10) state.dirtyMin += dtMin;
     else state.dirtyMin = 0;
-    if (!state.sick && (state.hungryMin >= SICK_HUNGRY_MIN || state.dirtyMin >= SICK_DIRTY_MIN)) {
+    if (!state.sick && (state.hungryMin >= sp.sickHungryMin || state.dirtyMin >= sp.sickDirtyMin)) {
       state.sick = true;
     }
 
@@ -612,14 +750,17 @@
     if (stage === "dead" || stage === "egg") return { ok: false, msg: "..." };
     wakeForAction(state, now);
     const hits = Math.max(0, Math.floor(finite(score, 0)));
-    state.happy = Math.min(100, state.happy + Math.min(30, 6 + hits * 4));
+    const sp = speciesOf(state);
+    const gain = Math.min(30, Math.round((6 + hits * 4) * sp.playBoost));
+    state.happy = Math.min(100, state.happy + gain);
     state.lastPlayAt = now;
     return { ok: true, msg: hits > 0 ? "DIVERTIDO!" : "QUASE..." };
   }
 
-  function newEgg(state, now) {
+  function newEgg(state, now, species) {
     const gen = state && Number.isFinite(state.gen) ? state.gen + 1 : 1;
-    const fresh = createState(now);
+    const id = species && SPECIES[species] ? species : (state ? speciesOf(state).id : DEFAULT_SPECIES);
+    const fresh = createState(now, id);
     fresh.gen = gen;
     return fresh;
   }
@@ -636,7 +777,7 @@
   return {
     MIN, HOUR, DAY, TIMES, SLEEP_FROM, SLEEP_TO,
     POOP_EVERY_MIN, SICK_HUNGRY_MIN, SICK_DIRTY_MIN, MAX_POOP,
-    createState, normalize, advance, action, canPlay, finishPlay, warp, newEgg,
+    SPECIES, speciesOf, createState, normalize, advance, action, canPlay, finishPlay, warp, newEgg,
     stageAt, isNight, isSleeping, nextMorning, careVariant, ageSinceHatch, clamp
   };
 });
@@ -859,6 +1000,188 @@
       "........................",
       "........................",
       "........................"
+    ],
+    dino_baby: [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "..............##........",
+      "............##..##......",
+      "...........#..EE..#.....",
+      "...........#..EE..##....",
+      "...........#.......#....",
+      "..........#........#....",
+      "....#..###...#..####....",
+      "....##.#......#####.....",
+      "....#.#......#..........",
+      ".....#.......#..........",
+      ".....#.......#..........",
+      ".....###......##........",
+      "........#..##..#........",
+      "........###..###........",
+      "........................"
+    ],
+    dino_child: [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      ".............####.......",
+      "............#....##.....",
+      "...........#..EE...#....",
+      "..........#...EE...#....",
+      "..........#...EE....#...",
+      "..........#.........#...",
+      "...#....##.........##...",
+      "...#..##......#..##.#...",
+      "...#..#.......######....",
+      "...###.......#..........",
+      "...#..........#.........",
+      "...#..........#.........",
+      "....#........#..........",
+      ".....##.....#.###.......",
+      ".......#...#.#..#.......",
+      "........#.#..#.##.......",
+      ".........#....#........."
+    ],
+    dino_teen: [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "..............###.......",
+      "............##...##.....",
+      "...........#.......#....",
+      "..........#...EEE...#...",
+      "..........#...EEE...##..",
+      "..........#...EEE....#..",
+      "..........#..........#..",
+      "..#....###..........##..",
+      "..#...#.......#...##.#..",
+      "..#..#.........######...",
+      "..###.........#..##.....",
+      "..#...........#.........",
+      "..#...........#.........",
+      "..#...........#.........",
+      "...#...........#........",
+      "....###.....#...#.......",
+      ".......#...#.#..#.......",
+      ".......#..#..#..#.......",
+      "........##....##........"
+    ],
+    dino_adult_good: [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      ".............######.....",
+      "...........##......#....",
+      "...........#..EEE...#...",
+      "..........#...EEE....#..",
+      "..........#...EEE....##.",
+      "..........#...........#.",
+      "..........#...........#.",
+      ".#.....###...........##.",
+      ".#...##.......#....##.#.",
+      ".#..#..........#######..",
+      ".##.#.........#..#.#....",
+      ".##.#.........#.........",
+      ".#.#.....##...#.........",
+      ".#......####..#.........",
+      "..#......##...#.........",
+      "..##...........##.......",
+      "....##......#....#......",
+      "......#....#.#...#......",
+      "......#...#..#...#......",
+      ".......###....###......."
+    ],
+    dino_adult_scruffy: [
+      "........................",
+      "........................",
+      "........................",
+      "..##....................",
+      ".#.#.........######.....",
+      "...........##......#....",
+      "...........#........#...",
+      "..........#..........#..",
+      "..........#...EEE....##.",
+      "..........#...........#.",
+      "..........#...........#.",
+      ".#.....###...........##.",
+      ".#...##.......#....##.#.",
+      ".#..#..........#######..",
+      ".##.#.........#..#.#....",
+      ".##.#.........#.........",
+      ".#.#....####..#.........",
+      ".#......#..#..#.........",
+      "..#.....#..#..#.........",
+      "..##...........##.......",
+      "....##......#....#......",
+      "......#....#.#...#......",
+      "......#...#..#...#......",
+      ".......###....###......."
+    ],
+    dino_egg: [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      ".........######.........",
+      "........###...##........",
+      ".......#.#......#.......",
+      ".......##.......#.......",
+      "......#..###.....#......",
+      "......#..###.....#......",
+      ".....#....#.......#.....",
+      ".....#............#.....",
+      ".....#.......###..#.....",
+      ".....#.......###..#.....",
+      ".....#........#...#.....",
+      ".....#..###.......#.....",
+      "......#.###......#......",
+      "......#..#.......#......",
+      ".......#....###.#.......",
+      ".......#....###.#.......",
+      "........##....##........",
+      ".........######.........",
+      "........................",
+      "........................"
+    ],
+    dino_egg_cracked: [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      ".........######.........",
+      "........###...##........",
+      ".......#.#......#.......",
+      ".......##.#.#.#.#.......",
+      "......#..###.#...#......",
+      "......#..###.#...#......",
+      ".....#....#.#.....#.....",
+      ".....#............#.....",
+      ".....#.......###..#.....",
+      ".....#.......###..#.....",
+      ".....#........#...#.....",
+      ".....#..###.......#.....",
+      "......#.###......#......",
+      "......#..#.......#......",
+      ".......#....###.#.......",
+      ".......#....###.#.......",
+      "........##....##........",
+      ".........######.........",
+      "........................",
+      "........................"
     ]
   };
   const icons = {
@@ -949,6 +1272,23 @@
     adult: "SOU ADULTO!", dead: ""
   };
 
+  function stageMessage(stage) {
+    if (Sim.speciesOf(state).id === "dino") {
+      if (stage === "baby") return "GRR! OI!";
+      if (stage === "child") return "GRR! CRESCI!";
+      if (stage === "teen") return "GRR! TÔ GRANDE!";
+      if (stage === "adult") return "GRR! SOU ADULTO!";
+    }
+    return STAGE_MSG[stage] || "";
+  }
+
+  function eggMessage(speciesId) {
+    const sp = Sim.SPECIES[speciesId];
+    return sp && sp.id !== "blob"
+      ? "UM OVO DE " + sp.name.toUpperCase() + " APARECEU!"
+      : "UM OVO APARECEU!";
+  }
+
   let storageOk = false;
   let cookieOk = false;
   let loadSource = "novo";
@@ -960,6 +1300,7 @@
   let corruptSave = false;
   let savedAt = 0;
   let mini = null;
+  let picker = null;
   let animFrame = 0;
   let blinkNow = false;
   let last = { stage: "", sick: false, dead: false, sleeping: false };
@@ -1065,6 +1406,7 @@
   }
 
   function saveNow() {
+    if (picker) return;
     savedAt = Date.now();
     let wrote = false;
     if (storageOk) {
@@ -1083,6 +1425,7 @@
   }
 
   function persistOnly() {
+    if (picker) return;
     Sim.advance(state, Date.now());
     saveNow();
   }
@@ -1275,13 +1618,15 @@
     const stage = Sim.stageAt(state, now);
     const sleeping = Sim.isSleeping(state, now);
     const night = Sim.isNight(now);
+    const species = Sim.speciesOf(state);
+    const prefix = species.spritePrefix || "";
     const petKey = stage === "dead"
       ? "tombstone"
       : stage === "egg"
-        ? (now - state.bornAt >= Sim.TIMES.EGG - 60000 ? "egg_cracked" : "egg")
+        ? prefix + (now - state.bornAt >= Sim.TIMES.EGG - 60000 ? "egg_cracked" : "egg")
         : stage === "adult"
-          ? (state.adultVariant === "scruffy" ? "adult_scruffy" : "adult_good")
-          : stage;
+          ? prefix + (state.adultVariant === "scruffy" ? "adult_scruffy" : "adult_good")
+          : prefix + stage;
     const pet = ART.creatures[petKey];
 
     // céu / lua / sol (escondidos durante o brincar para não brigar com o HUD)
@@ -1401,6 +1746,104 @@
     return "";
   }
 
+  // ---------- escolha da espécie ----------
+
+  function paintPreview(canvas, artKey) {
+    const art = ART.creatures[artKey];
+    if (!canvas || !art) return;
+    canvas.width = art.w;
+    canvas.height = art.h;
+    const g = canvas.getContext("2d");
+    if (!g) return;
+    g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, art.w, art.h);
+    g.drawImage(art.normal, 0, 0);
+  }
+
+  function buildSpeciesCards() {
+    const wrap = $("pickerChoices");
+    if (!wrap) return;
+    wrap.textContent = "";
+    for (const sp of Object.values(Sim.SPECIES)) {
+      const prefix = sp.spritePrefix || "";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice";
+      btn.dataset.species = sp.id;
+
+      const previews = document.createElement("span");
+      previews.className = "previews";
+      const eggCanvas = document.createElement("canvas");
+      eggCanvas.setAttribute("aria-hidden", "true");
+      const babyCanvas = document.createElement("canvas");
+      babyCanvas.setAttribute("aria-hidden", "true");
+      previews.appendChild(eggCanvas);
+      previews.appendChild(babyCanvas);
+
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = sp.name;
+      const trait = document.createElement("span");
+      trait.className = "trait";
+      trait.textContent = sp.trait;
+
+      btn.appendChild(previews);
+      btn.appendChild(name);
+      btn.appendChild(trait);
+      btn.addEventListener("click", () => chooseSpecies(sp.id));
+      wrap.appendChild(btn);
+
+      paintPreview(eggCanvas, prefix + "egg");
+      paintPreview(babyCanvas, prefix + "baby");
+    }
+  }
+
+  function openPicker(firstRunFlag, allowCancel) {
+    picker = {
+      firstRun: !!firstRunFlag,
+      allowCancel: allowCancel !== false && !firstRunFlag
+    };
+    const cancel = $("pickerCancel");
+    if (cancel) cancel.classList.toggle("hidden", !picker.allowCancel);
+    const overlay = $("speciesPicker");
+    if (overlay) overlay.classList.remove("hidden");
+    document.body.classList.add("picking");
+  }
+
+  function closePicker() {
+    picker = null;
+    const overlay = $("speciesPicker");
+    if (overlay) overlay.classList.add("hidden");
+    document.body.classList.remove("picking");
+  }
+
+  function chooseSpecies(speciesId) {
+    if (!picker || !Sim.SPECIES[speciesId]) return;
+    const first = picker.firstRun;
+    const now = Date.now();
+    closePicker();
+    if (first) {
+      state = Sim.createState(now, speciesId);
+      firstRun = false;
+      corruptSave = false;
+    } else {
+      state = Sim.newEgg(state, now, speciesId);
+    }
+    savedAt = now;
+    syncTracking(now);
+    saveNow();
+    showMessage(eggMessage(speciesId), false);
+    updateUI(now);
+    drawScene(now);
+  }
+
+  function cancelPicker() {
+    if (!picker || picker.firstRun) return;
+    closePicker();
+    tick();
+    drawScene(Date.now());
+  }
+
   // ---------- interface ----------
 
   function updateHud() {
@@ -1473,13 +1916,14 @@
   }
 
   function tick() {
+    if (picker) return;
     const now = Date.now();
     Sim.advance(state, now);
     const stage = Sim.stageAt(state, now);
     const sleeping = Sim.isSleeping(state, now);
 
     if (last.stage !== stage) {
-      const msg = STAGE_MSG[stage];
+      const msg = stageMessage(stage);
       if (msg && !mini) showMessage(msg, false);
       last.stage = stage;
     }
@@ -1506,7 +1950,7 @@
   }
 
   function animate() {
-    if (document.hidden) return;
+    if (document.hidden || picker) return;
     animFrame = (animFrame + 1) % 100000;
     blinkNow = (animFrame % 14 === 0);
     drawScene(Date.now());
@@ -1515,7 +1959,7 @@
   // ---------- ações ----------
 
   function doAction(name) {
-    if (mini) return;
+    if (mini || picker) return;
     const now = Date.now();
     if (name === "play") {
       const check = Sim.canPlay(state, now);
@@ -1561,7 +2005,7 @@
   }
 
   function onCanvasPoint(ev) {
-    if (!mini) return;
+    if (!mini || picker) return;
     ev.preventDefault();
     const rect = screen.getBoundingClientRect();
     const x = (ev.clientX - rect.left) * (CW / rect.width);
@@ -1589,14 +2033,8 @@
   }
 
   function restart() {
-    if (mini) return;
-    const now = Date.now();
-    state = Sim.newEgg(state, now);
-    syncTracking(now);
-    saveNow();
-    showMessage("UM OVO APARECEU!", false);
-    updateUI(now);
-    drawScene(now);
+    if (mini || picker) return;
+    openPicker(false, true);
   }
 
   // ---------- diagnóstico ----------
@@ -1610,6 +2048,7 @@
   function renderDebug() {
     const now = Date.now();
     const stage = Sim.stageAt(state, now);
+    const sp = Sim.speciesOf(state);
     const hist = loadsMeta.history || [];
     const gaps = [];
     for (let i = 1; i < hist.length; i++) gaps.push(hist[i] - hist[i - 1]);
@@ -1621,6 +2060,7 @@
       "ARMAZENAMENTO: local " + (storageOk ? "ok" : "falhou") + " · cookie " + (cookieOk ? "ok" : "falhou"),
       "ORIGEM: " + loadSource,
       "SITUAÇÃO: " + (STAGE_LABEL[stage] || stage) + " · " + fmtAge(now - state.bornAt),
+      "ESPÉCIE: " + sp.name.toUpperCase() + " · " + sp.trait,
       "COMIDA " + state.food.toFixed(1) + " · FELIZ " + state.happy.toFixed(1) +
         " · LIMPO " + state.clean.toFixed(1) + " · SAÚDE " + state.health.toFixed(1),
       "COCÔ " + state.poop + " · DOENTE " + (state.sick ? "sim" : "não") +
@@ -1637,7 +2077,7 @@
   }
 
   function openDebug() {
-    if (mini) return;
+    if (mini || picker) return;
     $("debug").classList.remove("hidden");
     renderDebug();
   }
@@ -1649,7 +2089,7 @@
   }
 
   function debugWarp(ms) {
-    if (mini || !(ms > 0)) return;
+    if (mini || picker || !(ms > 0)) return;
     Sim.warp(state, ms);
     syncTracking(Date.now());
     saveNow();
@@ -1673,7 +2113,7 @@
     const statusBtn = $("statusBtn");
     if (statusBtn) {
       statusBtn.addEventListener("click", () => {
-        if (mini) return;
+        if (mini || picker) return;
         const t = performance.now();
         statusTaps = statusTaps.filter((s) => t - s < 2500);
         statusTaps.push(t);
@@ -1690,17 +2130,15 @@
     const debugReset = $("debugReset");
     if (debugReset) {
       debugReset.addEventListener("click", () => {
-        if (mini) return;
-        state = Sim.newEgg(state, Date.now());
-        syncTracking(Date.now());
-        saveNow();
-        updateUI(Date.now());
-        drawScene(Date.now());
-        renderDebug();
+        if (mini || picker) return;
+        $("debug").classList.add("hidden");
+        openPicker(false, true);
       });
     }
     const debugClose = $("debugClose");
     if (debugClose) debugClose.addEventListener("click", closeDebug);
+    const pickerCancel = $("pickerCancel");
+    if (pickerCancel) pickerCancel.addEventListener("click", cancelPicker);
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
@@ -1740,16 +2178,20 @@
     savedAt = now;
 
     buildArt();
+    buildSpeciesCards();
     buildMeters();
     attachEvents();
     syncTracking(now);
     fitCanvas();
     updateUI(now);
     drawScene(now);
-    saveNow();
-
-    const msg = initialMessage(now);
-    if (msg) showMessage(msg, false);
+    if (firstRun) {
+      openPicker(true, false);
+    } else {
+      saveNow();
+      const msg = initialMessage(now);
+      if (msg) showMessage(msg, false);
+    }
 
     setInterval(tick, 1000);
     setInterval(animate, 500);
@@ -1758,7 +2200,7 @@
       try { navigator.storage.persist().catch(() => {}); } catch (_) {}
     }
     try {
-      if (new URLSearchParams(location.search).get("debug") === "1") openDebug();
+      if (!firstRun && new URLSearchParams(location.search).get("debug") === "1") openDebug();
     } catch (_) {}
   }
 

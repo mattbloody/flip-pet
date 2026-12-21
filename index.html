@@ -244,6 +244,104 @@
     border-radius: 4px;
   }
   .debug-buttons button:active { background: #b6ff6b; color: #0a1307; }
+  #speciesPicker {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+    background: rgba(7, 12, 5, .94);
+  }
+  #speciesPicker .panel {
+    width: min(100%, 400px);
+    max-height: 100%;
+    overflow-y: auto;
+    background: var(--lcd);
+    color: var(--ink);
+    border: 2px solid #10190b;
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.5), inset 0 0 0 1px rgba(29,42,18,.2);
+  }
+  #speciesPicker h2 {
+    margin: 0;
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  #speciesPicker .pick-hint {
+    margin: 0;
+    text-align: center;
+    font-size: 9px;
+    line-height: 1.25;
+    opacity: .8;
+  }
+  #pickerChoices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .choice {
+    appearance: none;
+    min-width: 0;
+    border: 2px solid var(--ink);
+    border-radius: 9px;
+    padding: 7px 5px 6px;
+    background: transparent;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    touch-action: manipulation;
+    cursor: pointer;
+    font: inherit;
+  }
+  .choice .previews {
+    display: flex;
+    gap: 5px;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .choice canvas {
+    display: block;
+    width: clamp(48px, 15vw, 64px);
+    height: clamp(48px, 15vw, 64px);
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  .choice .name {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  .choice .trait {
+    font-size: 7.5px;
+    line-height: 1.25;
+    text-align: center;
+    min-height: 3.75em;
+  }
+  .choice:active { background: var(--ink); color: var(--lcd); }
+  #pickerCancel {
+    appearance: none;
+    align-self: center;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 9px;
+    text-decoration: underline;
+    padding: 2px 8px;
+    cursor: pointer;
+  }
   @media (max-height: 330px) {
     #device { padding: 4px; gap: 4px; border-radius: 18px; }
     #lcd { padding: 4px; gap: 3px; }
@@ -295,6 +393,14 @@
     <button type="button" data-action="medicine">REMÉDIO</button>
   </div>
   <button id="restartBtn" type="button" class="hidden">NOVO OVO</button>
+</div>
+<div id="speciesPicker" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+  <div class="panel">
+    <h2 id="pickerTitle">ESCOLHA SEU OVO</h2>
+    <p class="pick-hint">Cada espécie tem um jeito.</p>
+    <div id="pickerChoices"></div>
+    <button id="pickerCancel" type="button" class="hidden">CANCELAR</button>
+  </div>
 </div>
 <div id="debug" class="hidden">
   <h1>DIAGNÓSTICO</h1>

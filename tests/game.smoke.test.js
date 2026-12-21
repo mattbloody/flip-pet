@@ -81,6 +81,7 @@ test("carrega, pinta e responde às ações", () => {
     assert.equal($("stageLabel").textContent, "BEBÊ");
     assert.equal($("bubble").textContent, "");
     assert.equal($("debug").classList.contains("hidden"), true);
+    assert.equal($("speciesPicker").classList.contains("hidden"), true);
 
     // barras: 10 células por medidor
     assert.equal(win.document.querySelectorAll(".stat .meter i").length, 40);
@@ -202,7 +203,7 @@ test("diagnóstico: cinco toques abrem, avanço do tempo salva e fechar volta", 
   }
 });
 
-test("morte mostra lápide e NOVO OVO recomeça na geração seguinte", () => {
+test("morte mostra lápide e NOVO OVO abre a escolha da nova espécie", () => {
   const now = Date.now();
   const dead = seedBaby(now, {
     dead: true, deadAt: now - 1000, health: 0, food: 0, happy: 0, clean: 0,
@@ -216,10 +217,38 @@ test("morte mostra lápide e NOVO OVO recomeça na geração seguinte", () => {
     assert.equal($("restartBtn").classList.contains("hidden"), false);
 
     click(win, $("restartBtn"));
+    assert.equal($("speciesPicker").classList.contains("hidden"), false);
+    assert.equal($("pickerCancel").classList.contains("hidden"), false);
+    click(win, win.document.querySelector('.choice[data-species="dino"]'));
     const s = saved(win);
     assert.equal(s.gen, 4);
+    assert.equal(s.species, "dino");
     assert.equal(s.dead, false);
     assert.ok(Math.abs(Date.now() - s.bornAt) < 2000);
+    assert.equal($("stageLabel").textContent, "OVO");
+    assert.equal($("speciesPicker").classList.contains("hidden"), true);
+    assert.equal(errors.length, 0);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test("primeiro uso: escolhe a espécie antes de criar o ovo", () => {
+  const { dom, win, $, errors } = boot(null);
+  try {
+    assert.equal(errors.length, 0);
+    assert.equal($("speciesPicker").classList.contains("hidden"), false);
+    assert.equal($("pickerCancel").classList.contains("hidden"), true);
+    assert.equal(win.localStorage.getItem("flipPet.save.v1"), null);
+    const choices = win.document.querySelectorAll(".choice");
+    assert.equal(choices.length, 2);
+    assert.ok(win.document.querySelector('.choice[data-species="blob"]'));
+    assert.ok(win.document.querySelector('.choice[data-species="dino"]'));
+    click(win, win.document.querySelector('.choice[data-species="dino"]'));
+    const s = saved(win);
+    assert.equal(s.species, "dino");
+    assert.equal($("speciesPicker").classList.contains("hidden"), true);
+    assert.equal($("bubble").textContent, "UM OVO DE DINO APARECEU!");
     assert.equal($("stageLabel").textContent, "OVO");
     assert.equal(errors.length, 0);
   } finally {

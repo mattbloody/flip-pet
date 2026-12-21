@@ -35,6 +35,23 @@
     adult: "SOU ADULTO!", dead: ""
   };
 
+  function stageMessage(stage) {
+    if (Sim.speciesOf(state).id === "dino") {
+      if (stage === "baby") return "GRR! OI!";
+      if (stage === "child") return "GRR! CRESCI!";
+      if (stage === "teen") return "GRR! TÔ GRANDE!";
+      if (stage === "adult") return "GRR! SOU ADULTO!";
+    }
+    return STAGE_MSG[stage] || "";
+  }
+
+  function eggMessage(speciesId) {
+    const sp = Sim.SPECIES[speciesId];
+    return sp && sp.id !== "blob"
+      ? "UM OVO DE " + sp.name.toUpperCase() + " APARECEU!"
+      : "UM OVO APARECEU!";
+  }
+
   let storageOk = false;
   let cookieOk = false;
   let loadSource = "novo";
@@ -46,6 +63,7 @@
   let corruptSave = false;
   let savedAt = 0;
   let mini = null;
+  let picker = null;
   let animFrame = 0;
   let blinkNow = false;
   let last = { stage: "", sick: false, dead: false, sleeping: false };
@@ -151,6 +169,7 @@
   }
 
   function saveNow() {
+    if (picker) return;
     savedAt = Date.now();
     let wrote = false;
     if (storageOk) {
@@ -169,6 +188,7 @@
   }
 
   function persistOnly() {
+    if (picker) return;
     Sim.advance(state, Date.now());
     saveNow();
   }
@@ -361,13 +381,15 @@
     const stage = Sim.stageAt(state, now);
     const sleeping = Sim.isSleeping(state, now);
     const night = Sim.isNight(now);
+    const species = Sim.speciesOf(state);
+    const prefix = species.spritePrefix || "";
     const petKey = stage === "dead"
       ? "tombstone"
       : stage === "egg"
-        ? (now - state.bornAt >= Sim.TIMES.EGG - 60000 ? "egg_cracked" : "egg")
+        ? prefix + (now - state.bornAt >= Sim.TIMES.EGG - 60000 ? "egg_cracked" : "egg")
         : stage === "adult"
-          ? (state.adultVariant === "scruffy" ? "adult_scruffy" : "adult_good")
-          : stage;
+          ? prefix + (state.adultVariant === "scruffy" ? "adult_scruffy" : "adult_good")
+          : prefix + stage;
     const pet = ART.creatures[petKey];
 
     // céu / lua / sol (escondidos durante o brincar para não brigar com o HUD)
@@ -487,6 +509,104 @@
     return "";
   }
 
+  // ---------- escolha da espécie ----------
+
+  function paintPreview(canvas, artKey) {
+    const art = ART.creatures[artKey];
+    if (!canvas || !art) return;
+    canvas.width = art.w;
+    canvas.height = art.h;
+    const g = canvas.getContext("2d");
+    if (!g) return;
+    g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, art.w, art.h);
+    g.drawImage(art.normal, 0, 0);
+  }
+
+  function buildSpeciesCards() {
+    const wrap = $("pickerChoices");
+    if (!wrap) return;
+    wrap.textContent = "";
+    for (const sp of Object.values(Sim.SPECIES)) {
+      const prefix = sp.spritePrefix || "";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice";
+      btn.dataset.species = sp.id;
+
+      const previews = document.createElement("span");
+      previews.className = "previews";
+      const eggCanvas = document.createElement("canvas");
+      eggCanvas.setAttribute("aria-hidden", "true");
+      const babyCanvas = document.createElement("canvas");
+      babyCanvas.setAttribute("aria-hidden", "true");
+      previews.appendChild(eggCanvas);
+      previews.appendChild(babyCanvas);
+
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = sp.name;
+      const trait = document.createElement("span");
+      trait.className = "trait";
+      trait.textContent = sp.trait;
+
+      btn.appendChild(previews);
+      btn.appendChild(name);
+      btn.appendChild(trait);
+      btn.addEventListener("click", () => chooseSpecies(sp.id));
+      wrap.appendChild(btn);
+
+      paintPreview(eggCanvas, prefix + "egg");
+      paintPreview(babyCanvas, prefix + "baby");
+    }
+  }
+
+  function openPicker(firstRunFlag, allowCancel) {
+    picker = {
+      firstRun: !!firstRunFlag,
+      allowCancel: allowCancel !== false && !firstRunFlag
+    };
+    const cancel = $("pickerCancel");
+    if (cancel) cancel.classList.toggle("hidden", !picker.allowCancel);
+    const overlay = $("speciesPicker");
+    if (overlay) overlay.classList.remove("hidden");
+    document.body.classList.add("picking");
+  }
+
+  function closePicker() {
+    picker = null;
+    const overlay = $("speciesPicker");
+    if (overlay) overlay.classList.add("hidden");
+    document.body.classList.remove("picking");
+  }
+
+  function chooseSpecies(speciesId) {
+    if (!picker || !Sim.SPECIES[speciesId]) return;
+    const first = picker.firstRun;
+    const now = Date.now();
+    closePicker();
+    if (first) {
+      state = Sim.createState(now, speciesId);
+      firstRun = false;
+      corruptSave = false;
+    } else {
+      state = Sim.newEgg(state, now, speciesId);
+    }
+    savedAt = now;
+    syncTracking(now);
+    saveNow();
+    showMessage(eggMessage(speciesId), false);
+    updateUI(now);
+    drawScene(now);
+  }
+
+  function cancelPicker() {
+    if (!picker || picker.firstRun) return;
+    closePicker();
+    tick();
+    drawScene(Date.now());
+  }
+
   // ---------- interface ----------
 
   function updateHud() {
@@ -559,13 +679,14 @@
   }
 
   function tick() {
+    if (picker) return;
     const now = Date.now();
     Sim.advance(state, now);
     const stage = Sim.stageAt(state, now);
     const sleeping = Sim.isSleeping(state, now);
 
     if (last.stage !== stage) {
-      const msg = STAGE_MSG[stage];
+      const msg = stageMessage(stage);
       if (msg && !mini) showMessage(msg, false);
       last.stage = stage;
     }
@@ -592,7 +713,7 @@
   }
 
   function animate() {
-    if (document.hidden) return;
+    if (document.hidden || picker) return;
     animFrame = (animFrame + 1) % 100000;
     blinkNow = (animFrame % 14 === 0);
     drawScene(Date.now());
@@ -601,7 +722,7 @@
   // ---------- ações ----------
 
   function doAction(name) {
-    if (mini) return;
+    if (mini || picker) return;
     const now = Date.now();
     if (name === "play") {
       const check = Sim.canPlay(state, now);
@@ -647,7 +768,7 @@
   }
 
   function onCanvasPoint(ev) {
-    if (!mini) return;
+    if (!mini || picker) return;
     ev.preventDefault();
     const rect = screen.getBoundingClientRect();
     const x = (ev.clientX - rect.left) * (CW / rect.width);
@@ -675,14 +796,8 @@
   }
 
   function restart() {
-    if (mini) return;
-    const now = Date.now();
-    state = Sim.newEgg(state, now);
-    syncTracking(now);
-    saveNow();
-    showMessage("UM OVO APARECEU!", false);
-    updateUI(now);
-    drawScene(now);
+    if (mini || picker) return;
+    openPicker(false, true);
   }
 
   // ---------- diagnóstico ----------
@@ -696,6 +811,7 @@
   function renderDebug() {
     const now = Date.now();
     const stage = Sim.stageAt(state, now);
+    const sp = Sim.speciesOf(state);
     const hist = loadsMeta.history || [];
     const gaps = [];
     for (let i = 1; i < hist.length; i++) gaps.push(hist[i] - hist[i - 1]);
@@ -707,6 +823,7 @@
       "ARMAZENAMENTO: local " + (storageOk ? "ok" : "falhou") + " · cookie " + (cookieOk ? "ok" : "falhou"),
       "ORIGEM: " + loadSource,
       "SITUAÇÃO: " + (STAGE_LABEL[stage] || stage) + " · " + fmtAge(now - state.bornAt),
+      "ESPÉCIE: " + sp.name.toUpperCase() + " · " + sp.trait,
       "COMIDA " + state.food.toFixed(1) + " · FELIZ " + state.happy.toFixed(1) +
         " · LIMPO " + state.clean.toFixed(1) + " · SAÚDE " + state.health.toFixed(1),
       "COCÔ " + state.poop + " · DOENTE " + (state.sick ? "sim" : "não") +
@@ -723,7 +840,7 @@
   }
 
   function openDebug() {
-    if (mini) return;
+    if (mini || picker) return;
     $("debug").classList.remove("hidden");
     renderDebug();
   }
@@ -735,7 +852,7 @@
   }
 
   function debugWarp(ms) {
-    if (mini || !(ms > 0)) return;
+    if (mini || picker || !(ms > 0)) return;
     Sim.warp(state, ms);
     syncTracking(Date.now());
     saveNow();
@@ -759,7 +876,7 @@
     const statusBtn = $("statusBtn");
     if (statusBtn) {
       statusBtn.addEventListener("click", () => {
-        if (mini) return;
+        if (mini || picker) return;
         const t = performance.now();
         statusTaps = statusTaps.filter((s) => t - s < 2500);
         statusTaps.push(t);
@@ -776,17 +893,15 @@
     const debugReset = $("debugReset");
     if (debugReset) {
       debugReset.addEventListener("click", () => {
-        if (mini) return;
-        state = Sim.newEgg(state, Date.now());
-        syncTracking(Date.now());
-        saveNow();
-        updateUI(Date.now());
-        drawScene(Date.now());
-        renderDebug();
+        if (mini || picker) return;
+        $("debug").classList.add("hidden");
+        openPicker(false, true);
       });
     }
     const debugClose = $("debugClose");
     if (debugClose) debugClose.addEventListener("click", closeDebug);
+    const pickerCancel = $("pickerCancel");
+    if (pickerCancel) pickerCancel.addEventListener("click", cancelPicker);
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
@@ -826,16 +941,20 @@
     savedAt = now;
 
     buildArt();
+    buildSpeciesCards();
     buildMeters();
     attachEvents();
     syncTracking(now);
     fitCanvas();
     updateUI(now);
     drawScene(now);
-    saveNow();
-
-    const msg = initialMessage(now);
-    if (msg) showMessage(msg, false);
+    if (firstRun) {
+      openPicker(true, false);
+    } else {
+      saveNow();
+      const msg = initialMessage(now);
+      if (msg) showMessage(msg, false);
+    }
 
     setInterval(tick, 1000);
     setInterval(animate, 500);
@@ -844,7 +963,7 @@
       try { navigator.storage.persist().catch(() => {}); } catch (_) {}
     }
     try {
-      if (new URLSearchParams(location.search).get("debug") === "1") openDebug();
+      if (!firstRun && new URLSearchParams(location.search).get("debug") === "1") openDebug();
     } catch (_) {}
   }
 
