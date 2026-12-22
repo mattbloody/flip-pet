@@ -31,25 +31,20 @@
     teen: "JOVEM", adult: "ADULTO", dead: "SAUDADE"
   };
   const STAGE_MSG = {
-    baby: "OI, MUNDO!", child: "CRESCI!", teen: "TÔ GRANDE!",
+    baby: "OI!", child: "CRESCI!", teen: "TÔ GRANDE!",
     adult: "SOU ADULTO!", dead: ""
   };
+  const CRIES = { pinguim: "PIU", dino: "GRR", gato: "MIAU", coelho: "NHAC" };
 
   function stageMessage(stage) {
-    if (Sim.speciesOf(state).id === "dino") {
-      if (stage === "baby") return "GRR! OI!";
-      if (stage === "child") return "GRR! CRESCI!";
-      if (stage === "teen") return "GRR! TÔ GRANDE!";
-      if (stage === "adult") return "GRR! SOU ADULTO!";
-    }
-    return STAGE_MSG[stage] || "";
+    const msg = STAGE_MSG[stage] || "";
+    const cry = CRIES[Sim.speciesOf(state).id];
+    return msg && cry ? cry + "! " + msg : msg;
   }
 
   function eggMessage(speciesId) {
     const sp = Sim.SPECIES[speciesId];
-    return sp && sp.id !== "blob"
-      ? "UM OVO DE " + sp.name.toUpperCase() + " APARECEU!"
-      : "UM OVO APARECEU!";
+    return sp ? "UM OVO DE " + sp.name.toUpperCase() + " APARECEU!" : "UM OVO APARECEU!";
   }
 
   let storageOk = false;

@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { JSDOM, VirtualConsole } = require("jsdom");
 const Sim = require("../sim.js");
+const Sprites = require("../sprites.js");
 
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
@@ -188,6 +189,7 @@ test("diagnóstico: cinco toques abrem, avanço do tempo salva e fechar volta", 
     for (let i = 0; i < 5; i++) click(win, status);
     assert.equal($("debug").classList.contains("hidden"), false);
     assert.match($("debugInfo").textContent, /ABERTURAS: 1/);
+    assert.match($("debugInfo").textContent, /ESPÉCIE: GATO/);
 
     const warp = win.document.querySelector('[data-warp="3600000"]');
     click(win, warp);
@@ -241,16 +243,31 @@ test("primeiro uso: escolhe a espécie antes de criar o ovo", () => {
     assert.equal($("pickerCancel").classList.contains("hidden"), true);
     assert.equal(win.localStorage.getItem("flipPet.save.v1"), null);
     const choices = win.document.querySelectorAll(".choice");
-    assert.equal(choices.length, 2);
-    assert.ok(win.document.querySelector('.choice[data-species="blob"]'));
-    assert.ok(win.document.querySelector('.choice[data-species="dino"]'));
-    click(win, win.document.querySelector('.choice[data-species="dino"]'));
+    assert.equal(choices.length, 4);
+    assert.deepEqual(
+      Array.from(choices).map((el) => el.dataset.species),
+      ["pinguim", "dino", "gato", "coelho"]
+    );
+    click(win, win.document.querySelector('.choice[data-species="pinguim"]'));
     const s = saved(win);
-    assert.equal(s.species, "dino");
+    assert.equal(s.species, "pinguim");
     assert.equal($("speciesPicker").classList.contains("hidden"), true);
-    assert.equal($("bubble").textContent, "UM OVO DE DINO APARECEU!");
+    assert.equal($("bubble").textContent, "UM OVO DE PINGUIM APARECEU!");
     assert.equal($("stageLabel").textContent, "OVO");
     assert.equal(errors.length, 0);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test("save antigo de Bichinho vira Gato ao carregar", () => {
+  const now = Date.now();
+  const { dom, win, $, errors } = boot(seedBaby(now, { species: "blob" }));
+  try {
+    assert.equal(errors.length, 0);
+    assert.equal(saved(win).species, "gato");
+    for (let i = 0; i < 5; i++) click(win, $("statusBtn"));
+    assert.match($("debugInfo").textContent, /ESPÉCIE: GATO/);
   } finally {
     dom.window.close();
   }
@@ -269,4 +286,16 @@ test("abertura antiga faz catch-up antes de mostrar", () => {
   } finally {
     dom.window.close();
   }
+});
+
+test("cada espécie tem ovos e todas as fases nos sprites", () => {
+  for (const sp of Object.values(Sim.SPECIES)) {
+    for (const phase of ["egg", "egg_cracked", "baby", "child", "teen", "adult_good", "adult_scruffy"]) {
+      const map = Sprites.creatures[sp.spritePrefix + phase];
+      assert.ok(Array.isArray(map), "faltou " + sp.spritePrefix + phase);
+      assert.equal(map.length, 24, sp.spritePrefix + phase + " altura");
+      assert.ok(map.every((row) => row.length === 24), sp.spritePrefix + phase + " largura");
+    }
+  }
+  assert.ok(Sprites.creatures.tombstone);
 });

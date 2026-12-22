@@ -34,15 +34,16 @@
   const MAX_POOP = 3;
 
   const SPECIES = {
-    blob: {
-      id: "blob",
-      name: "Bichinho",
-      trait: "Dócil: brincar rende +15% de felicidade.",
-      spritePrefix: "",
-      foodDecay: 1,
+    pinguim: {
+      id: "pinguim",
+      name: "Pinguim",
+      trait: "Festeiro: brincar rende +20%, mas come 15% mais rápido.",
+      spritePrefix: "pinguim_",
+      foodDecay: 1.15,
       sickHungryMin: SICK_HUNGRY_MIN,
       sickDirtyMin: SICK_DIRTY_MIN,
-      playBoost: 1.15
+      playBoost: 1.2,
+      happyDecay: 1
     },
     dino: {
       id: "dino",
@@ -52,10 +53,34 @@
       foodDecay: 1.3,
       sickHungryMin: 360,
       sickDirtyMin: 270,
-      playBoost: 1
+      playBoost: 1,
+      happyDecay: 1
+    },
+    gato: {
+      id: "gato",
+      name: "Gato",
+      trait: "Arredio: come 15% mais devagar, mas brincar rende 10% menos.",
+      spritePrefix: "gato_",
+      foodDecay: 0.85,
+      sickHungryMin: SICK_HUNGRY_MIN,
+      sickDirtyMin: SICK_DIRTY_MIN,
+      playBoost: 0.9,
+      happyDecay: 1
+    },
+    coelho: {
+      id: "coelho",
+      name: "Coelho",
+      trait: "Agitado: a felicidade cai 20% mais rápido, mas brincar rende 25% mais.",
+      spritePrefix: "coelho_",
+      foodDecay: 1,
+      sickHungryMin: SICK_HUNGRY_MIN,
+      sickDirtyMin: SICK_DIRTY_MIN,
+      playBoost: 1.25,
+      happyDecay: 1.2
     }
   };
-  const DEFAULT_SPECIES = "blob";
+  // O Bichinho saiu do elenco; saves antigos (species "blob" ou ausente) viram Gato.
+  const DEFAULT_SPECIES = "gato";
 
   function speciesOf(state) {
     return SPECIES[state && state.species] || SPECIES[DEFAULT_SPECIES];
@@ -181,6 +206,7 @@
     if (state.food < 30) happyRate += 2;
     if (state.poop > 0) happyRate += 1.5;
     if (state.sick) happyRate += 1;
+    happyRate *= sp.happyDecay;
 
     const cleanRate = (sleeping ? 0.5 : 2) + state.poop * 1.5;
 
