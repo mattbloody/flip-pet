@@ -528,7 +528,6 @@
 
     const stage = Sim.stageAt(state, now);
     const sleeping = Sim.isSleeping(state, now);
-    const night = Sim.isNight(now);
     const species = Sim.speciesOf(state);
     const prefix = species.spritePrefix || "";
     const petKey = stage === "dead"
@@ -545,11 +544,20 @@
 
     // céu / lua / sol (escondidos durante o brincar para não brigar com o HUD)
     if (!mini) {
-      const sky = night ? ART.icons.moon : ART.icons.sun;
+      // 6h–18h: sol; 18h–6h: lua. Os dois percorrem o mesmo arco conforme a hora.
+      const date = new Date(now);
+      const hour = date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600;
+      const skyNight = hour >= 18 || hour < 6;
+      const sky = skyNight ? ART.icons.moon : ART.icons.sun;
       if (sky) {
-        ctx.drawImage(sky.img, CW - sky.w - 3, 3, sky.w, sky.h);
+        const progress = skyNight
+          ? (hour >= 18 ? hour - 18 : hour + 6) / 12
+          : (hour - 6) / 12;
+        const x = Math.round(10 + (CW - 20 - sky.w) * progress);
+        const y = Math.round(22 - Math.sin(progress * Math.PI) * 18);
+        ctx.drawImage(sky.img, x, y, sky.w, sky.h);
       }
-      if (night) {
+      if (skyNight) {
         ctx.fillStyle = INK;
         for (const [x, y] of [[131, 21], [143, 29], [122, 12], [151, 18]]) {
           ctx.fillRect(x, y, 1, 1);

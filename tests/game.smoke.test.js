@@ -120,7 +120,7 @@ test("botões em ícone e sono manual funcionam", () => {
   try {
     const buttons = win.document.querySelectorAll("#actions button");
     assert.equal(buttons.length, 5);
-    assert.equal(win.document.querySelectorAll("#actions canvas.btn-icon").length, 4);
+    assert.equal(win.document.querySelectorAll("#actions canvas.btn-icon").length, 5);
     assert.deepEqual(Array.from(buttons, (btn) => btn.getAttribute("aria-label")),
       ["Comer", "Brincar", "Limpar", "Remédio", "Dormir"]);
     assert.equal(win.document.querySelectorAll(".stat").length, 5);

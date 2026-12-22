@@ -153,7 +153,7 @@ test("energia: brincar gasta, pouca energia impede e saúde depende dela", () =>
   assert.equal(Sim.isSleeping(sleeping, night), false);
 });
 
-test("sono manual: ZzZz, acorda e enche a energia", () => {
+test("sono manual: ZzZ, acorda e enche a energia", () => {
   const noon = at(12);
   const s = aged(noon, "child", { energy: 40 });
   assert.equal(Sim.action(s, "sleep", noon).ok, true);

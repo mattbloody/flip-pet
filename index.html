@@ -211,12 +211,6 @@
     image-rendering: pixelated;
     image-rendering: crisp-edges;
   }
-  .btn-icon-text {
-    text-transform: none;
-    font-size: 15px;
-    line-height: 1;
-    letter-spacing: 0;
-  }
   #actions button:active:not(:disabled), #restartBtn:active:not(:disabled) {
     transform: translateY(2px);
     box-shadow: 0 1px 0 var(--shell-lo);
@@ -421,7 +415,7 @@
       <canvas class="btn-icon" data-icon="pill" width="40" height="32" aria-hidden="true"></canvas>
     </button>
     <button type="button" data-action="sleep" aria-label="Dormir" title="Dormir">
-      <span class="btn-icon btn-icon-text" aria-hidden="true">ZzZz</span>
+      <canvas class="btn-icon" data-icon="zzz" width="40" height="32" aria-hidden="true"></canvas>
     </button>
   </div>
   <button id="restartBtn" type="button" class="hidden">NOVO OVO</button>
