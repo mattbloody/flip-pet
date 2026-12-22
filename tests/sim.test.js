@@ -280,6 +280,22 @@ test("variante de adulto depende do cuidado acumulado", () => {
   assert.equal(bad.adultVariant, "scruffy");
 });
 
+test("forma adulta acompanha o cuidado contínuo", () => {
+  const noon = at(12);
+  const s = aged(noon, "adult", { adultVariant: "good" });
+  Sim.advance(s, noon + MIN);
+  assert.equal(s.adultVariant, "good");
+
+  s.sick = true;
+  Sim.advance(s, noon + 2 * MIN);
+  assert.equal(s.adultVariant, "scruffy");
+
+  s.sick = false;
+  Object.assign(s, { food: 100, happy: 100, clean: 100, health: 100 });
+  Sim.advance(s, noon + 3 * MIN);
+  assert.equal(s.adultVariant, "good");
+});
+
 test("normalize preenche campos faltantes e não confia em lixo", () => {
   const noon = at(12);
   const raw = { food: "abc", happy: 200, clean: -5, poop: 99, sick: 1, bornAt: noon + 10 * DAY };

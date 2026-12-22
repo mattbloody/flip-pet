@@ -23,6 +23,7 @@ Saves antigos do Bichinho viram **Gato**.
 - Ícones: tigela (comer), coração (brincar), vassoura (limpar), cápsula (remédio) e **ZzZ** (dormir/acordar). Brincar é o mini-jogo dos 8 corações.
 - Energia: brincar gasta, dormir recupera; abaixo de 20 ele não brinca. A energia não tira vida, só limita a recuperação da saúde.
 - As fases mudam o gasto de comida, felicidade e energia; o adulto é o mais exigente.
+- O ovo treme antes de chocar; o bicho tem pequenas animações quando está parado e a forma adulta acompanha o cuidado contínuo.
 - O céu segue o relógio: o sol e a lua atravessam o céu conforme a hora.
 - Das 22h às 6h ele dorme; uma ação o acorda até de manhã.
 - O tempo passa com a capa fechada: ao reabrir, o jogo simula o intervalo (o sono noturno gasta menos).
@@ -66,6 +67,7 @@ Old Bichinho saves become **Gato**.
 - Icons: bowl (eat), heart (play), broom (clean), pill (medicine) and **ZzZ** (sleep/wake). Play is the 8-heart minigame.
 - Energy: playing spends it, sleeping restores it; below 20 it won't play. Energy does not drain health, it only blocks health recovery.
 - Stages change how fast food, happiness and energy drain; adults are the most demanding.
+- The egg wobbles before hatching; the pet has small idle animations, and its adult form follows ongoing care.
 - The sky follows the clock: the sun and moon move across it as the hours pass.
 - It sleeps from 22:00 to 06:00; any action wakes it until morning.
 - Time passes with the cover closed: reopening simulates the interval (night sleep costs less).

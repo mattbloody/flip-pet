@@ -27,7 +27,7 @@
   // 8 corações por rodada, cada um some em 1,2 s; zero acerto não rende felicidade.
   const MINI_HEARTS = 8;
   const MINI_HEART_MS = 1200;
-  const FX_MS = { eat: 900, clean: 800, medicine: 700, cheer: 700 };
+  const FX_MS = { eat: 900, clean: 800, medicine: 700, cheer: 700, hatch: 900 };
   const FOOD_ICON = { pinguim: "food_pinguim", dino: "food_dino", gato: "food_gato", coelho: "food_coelho" };
   const SAVE_KEY = "flipPet.save.v1";
   const LOADS_KEY = "flipPet.loads.v1";
@@ -518,6 +518,35 @@
           ctx.drawImage(sparkle.img, x, Math.round(y - t * 8), sparkle.w * 2, sparkle.h * 2);
         }
       }
+    } else if (activeFx.type === "hatch") {
+      ctx.fillStyle = INK;
+      const cx = box.x + box.w / 2;
+      const cy = box.y + box.h * 0.55;
+      if (p < 0.72) {
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          for (let d = 0; d < 6; d += 2) {
+            const r = 34 + p * 16 + d;
+            const x = Math.round(cx + Math.cos(a) * r);
+            const y = Math.round(cy + Math.sin(a) * r * 0.6);
+            ctx.fillRect(x, y, 2, 2);
+          }
+        }
+      }
+      if (sparkle && p > 0.1) {
+        const rise = Math.round(p * 14);
+        const spots = [
+          [box.x - 8, box.y + 18],
+          [box.x + box.w - 2, box.y + 8],
+          [box.x + box.w / 2 - 5, box.y - 6]
+        ];
+        for (let i = 0; i < spots.length; i++) {
+          if (p > 0.1 + i * 0.1) {
+            const [x, y] = spots[i];
+            ctx.drawImage(sparkle.img, x, y - rise, sparkle.w * 2, sparkle.h * 2);
+          }
+        }
+      }
     }
   }
 
@@ -594,6 +623,20 @@
         else if (activeFx.type === "clean") xOff = Math.round(Math.sin(p * Math.PI * 6));
         else if (activeFx.type === "medicine") forceBlink = p < 0.65;
         else if (activeFx.type === "cheer") yOff = -Math.round(Math.abs(Math.sin(p * Math.PI * 2)) * 6);
+        else if (activeFx.type === "hatch") yOff = -Math.round(Math.abs(Math.sin(p * Math.PI * 2)) * 5);
+      } else if (stage === "egg") {
+        const cracked = now - state.bornAt >= Sim.TIMES.EGG - 60000;
+        if (cracked) {
+          const f = animFrame % 4;
+          xOff = f === 0 ? -1 : f === 2 ? 1 : 0;
+        } else if (animFrame % 10 === 0) {
+          xOff = 1;
+        }
+      } else if (stage !== "dead" && !mini && !sleeping) {
+        const cycle = animFrame % 24;
+        if (cycle === 8 || cycle === 9) xOff = -1;
+        else if (cycle === 14 || cycle === 15) xOff = 1;
+        if (cycle === 20 && state.happy > 50) yOff = -2;
       }
       const img = (sleeping || (blinkNow && stage !== "dead" && stage !== "egg") || forceBlink) ? pet.blink : pet.normal;
       ctx.drawImage(img, x + xOff, bottomY + bob + yOff, w, h);
@@ -868,6 +911,7 @@
     const stage = Sim.stageAt(state, now);
     const sleeping = Sim.isSleeping(state, now);
 
+    if (last.stage === "egg" && stage === "baby") startFx("hatch");
     if (last.stage !== stage) {
       const msg = stageMessage(stage);
       if (msg && !mini) showMessage(msg, false);

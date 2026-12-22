@@ -210,6 +210,16 @@
     return state.careGood >= total * 0.6 ? "good" : "scruffy";
   }
 
+  function isGoodCare(state) {
+    return !state.sick && state.food > 30 && state.happy > 30 &&
+      state.clean > 30 && state.health > 30;
+  }
+
+  function isBadCare(state) {
+    return !!state.sick || state.food < 10 || state.happy < 10 ||
+      state.clean < 10 || state.health < 10;
+  }
+
   function step(state, t, dtMs) {
     const mid = t + dtMs / 2;
     const sleeping = isSleeping(state, mid);
@@ -267,8 +277,8 @@
       }
     }
 
-    const good = state.food > 30 && state.happy > 30 && state.clean > 30 && state.health > 30 && !state.sick;
-    const bad = state.food < 10 || state.happy < 10 || state.clean < 10 || state.health < 10 || state.sick;
+    const good = isGoodCare(state);
+    const bad = isBadCare(state);
     if (good) state.careGood += dtMin;
     else if (bad) state.careBad += dtMin;
 
@@ -316,7 +326,15 @@
     state.lastTickAt = now;
     if (!state.dead) {
       const stage = stageAt(state, now);
-      if (stage === "adult" && !state.adultVariant) state.adultVariant = careVariant(state);
+      if (stage === "adult") {
+        if (!state.adultVariant) {
+          state.adultVariant = careVariant(state);
+        } else if (isBadCare(state)) {
+          state.adultVariant = "scruffy";
+        } else if (isGoodCare(state)) {
+          state.adultVariant = "good";
+        }
+      }
     }
     return state;
   }
