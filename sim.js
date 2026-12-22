@@ -32,6 +32,19 @@
   const SICK_DIRTY_MIN = 180;
   const CHUNK_MS = MIN;
   const MAX_POOP = 3;
+  const STAGE_CARE = {
+    baby: { foodDecay: 1.05, happyDecay: 0.90, energyDrain: 0.85, sleepRecover: 1.20 },
+    child: { foodDecay: 1, happyDecay: 1, energyDrain: 1, sleepRecover: 1 },
+    teen: { foodDecay: 1.05, happyDecay: 1.10, energyDrain: 1.10, sleepRecover: 0.95 },
+    adult: { foodDecay: 1.15, happyDecay: 1.20, energyDrain: 1.30, sleepRecover: 0.85 }
+  };
+  const ENERGY_RULES = {
+    MAX: 100,
+    LOW: 20,
+    PLAY_COST: 10,
+    AWAKE_DRAIN: 2.5,
+    SLEEP_RECOVER: 8
+  };
 
   const SPECIES = {
     pinguim: {
@@ -104,11 +117,13 @@
       gen: 1,
       food: 70,
       happy: 70,
+      energy: ENERGY_RULES.MAX,
       clean: 100,
       health: 100,
       poop: 0,
       poopTimerMin: 0,
       sick: false,
+      manualSleep: false,
       hungryMin: 0,
       dirtyMin: 0,
       careGood: 0,
@@ -136,11 +151,13 @@
     if (s.lastTickAt > now) s.lastTickAt = now;
     s.food = clamp(finite(s.food, base.food), 0, 100);
     s.happy = clamp(finite(s.happy, base.happy), 0, 100);
+    s.energy = clamp(finite(s.energy, base.energy), 0, ENERGY_RULES.MAX);
     s.clean = clamp(finite(s.clean, base.clean), 0, 100);
     s.health = clamp(finite(s.health, base.health), 0, 100);
     s.poop = clamp(Math.floor(finite(s.poop, 0)), 0, MAX_POOP);
     s.poopTimerMin = clamp(finite(s.poopTimerMin, 0), 0, POOP_EVERY_MIN);
     s.sick = !!s.sick;
+    s.manualSleep = !!s.manualSleep;
     s.hungryMin = Math.max(0, finite(s.hungryMin, 0));
     s.dirtyMin = Math.max(0, finite(s.dirtyMin, 0));
     s.careGood = Math.max(0, finite(s.careGood, 0));
@@ -184,7 +201,7 @@
 
   function isSleeping(state, t) {
     if (!state || state.dead || t < state.bornAt + TIMES.EGG) return false;
-    return isNight(t) && !(state.wakeUntil > t);
+    return !!state.manualSleep || (isNight(t) && !(state.wakeUntil > t));
   }
 
   function careVariant(state) {
@@ -195,18 +212,19 @@
 
   function step(state, t, dtMs) {
     const mid = t + dtMs / 2;
-    const sleeping = isNight(mid) && !(state.wakeUntil > mid);
+    const sleeping = isSleeping(state, mid);
     const dtH = dtMs / HOUR;
     const dtMin = dtMs / MIN;
     const sleepFactor = sleeping ? 0.18 : 1;
     const sp = speciesOf(state);
+    const care = STAGE_CARE[stageAt(state, mid)] || STAGE_CARE.child;
 
-    const foodRate = 4.5 * sp.foodDecay * sleepFactor;
+    const foodRate = 4.5 * sp.foodDecay * care.foodDecay * sleepFactor;
     let happyRate = 3 * sleepFactor;
     if (state.food < 30) happyRate += 2;
     if (state.poop > 0) happyRate += 1.5;
     if (state.sick) happyRate += 1;
-    happyRate *= sp.happyDecay;
+    happyRate *= sp.happyDecay * care.happyDecay;
 
     const cleanRate = (sleeping ? 0.5 : 2) + state.poop * 1.5;
 
@@ -215,12 +233,21 @@
     else if (state.food < 5) healthRate -= 0.5;
     if (state.clean <= 0) healthRate -= 0.5;
     if (state.sick) healthRate -= 1.5;
-    if (!state.sick && state.food > 20 && state.clean > 20 && state.happy > 20) {
+    if (!state.sick && state.food > 20 && state.clean > 20 && state.happy > 20 &&
+        state.energy > ENERGY_RULES.LOW) {
       healthRate += 1;
     }
 
     state.food = clamp(state.food - foodRate * dtH, 0, 100);
     state.happy = clamp(state.happy - happyRate * dtH, 0, 100);
+    if (sleeping) {
+      state.energy = clamp(state.energy + ENERGY_RULES.SLEEP_RECOVER * care.sleepRecover * dtH,
+        0, ENERGY_RULES.MAX);
+    } else {
+      state.energy = clamp(state.energy - ENERGY_RULES.AWAKE_DRAIN * care.energyDrain * dtH,
+        0, ENERGY_RULES.MAX);
+    }
+    if (state.manualSleep && state.energy >= ENERGY_RULES.MAX) state.manualSleep = false;
     state.clean = clamp(state.clean - cleanRate * dtH, 0, 100);
     state.health = clamp(state.health + healthRate * dtH, 0, 100);
 
@@ -295,7 +322,10 @@
   }
 
   function wakeForAction(state, now) {
-    if (isSleeping(state, now)) state.wakeUntil = nextMorning(now);
+    if (isSleeping(state, now)) {
+      state.manualSleep = false;
+      if (isNight(now)) state.wakeUntil = nextMorning(now);
+    }
   }
 
   function action(state, name, now) {
@@ -306,6 +336,16 @@
     if (stage === "egg") return { ok: false, msg: "TÁ CHOCANDO..." };
 
     switch (name) {
+      case "sleep": {
+        if (isSleeping(state, now)) {
+          wakeForAction(state, now);
+          return { ok: true, msg: "ACORDEI!" };
+        }
+        if (state.energy >= ENERGY_RULES.MAX) return { ok: false, msg: "NÃO TÔ COM SONO" };
+        state.manualSleep = true;
+        state.wakeUntil = 0;
+        return { ok: true, msg: "Zzz..." };
+      }
       case "feed": {
         if (state.food >= 95) return { ok: false, msg: "TÔ CHEIO!" };
         wakeForAction(state, now);
@@ -345,10 +385,12 @@
     if (stage === "egg") return { ok: false, msg: "TÁ CHOCANDO..." };
     if (state.sick) return { ok: false, msg: "TÔ DOENTE..." };
     if (state.health <= 0) return { ok: false, msg: "TÔ FRACO..." };
+    if (state.energy < ENERGY_RULES.LOW) return { ok: false, msg: "SEM ENERGIA..." };
     if (now - state.lastPlayAt < TIMES.PLAY_COOLDOWN) {
       const minutes = Math.ceil((TIMES.PLAY_COOLDOWN - (now - state.lastPlayAt)) / MIN);
       return { ok: false, msg: "CANSEI... " + minutes + "m" };
     }
+    wakeForAction(state, now);
     return { ok: true, msg: "TOQUE NO CORAÇÃO!" };
   }
 
@@ -363,6 +405,7 @@
     const before = state.happy;
     const gain = Math.min(30, Math.round(hits * 4 * sp.playBoost));
     state.happy = Math.min(100, state.happy + gain);
+    state.energy = Math.max(0, state.energy - ENERGY_RULES.PLAY_COST);
     state.lastPlayAt = now;
     return { ok: true, msg: hits > 0 ? "DIVERTIDO!" : "QUASE...", gain: Math.round(state.happy - before) };
   }
@@ -387,6 +430,7 @@
   return {
     MIN, HOUR, DAY, TIMES, SLEEP_FROM, SLEEP_TO,
     POOP_EVERY_MIN, SICK_HUNGRY_MIN, SICK_DIRTY_MIN, MAX_POOP,
+    STAGE_CARE, ENERGY_RULES,
     SPECIES, speciesOf, createState, normalize, advance, action, canPlay, finishPlay, warp, newEgg,
     stageAt, isNight, isSleeping, nextMorning, careVariant, ageSinceHatch, clamp
   };

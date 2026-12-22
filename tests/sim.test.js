@@ -19,6 +19,18 @@ function hatched(now, patch = {}, species = TEST_SPECIES) {
   return s;
 }
 
+function aged(now, stage, patch = {}, species = TEST_SPECIES) {
+  const t = Sim.TIMES;
+  const afterHatch = stage === "baby" ? HOUR
+    : stage === "child" ? t.BABY + HOUR
+      : stage === "teen" ? t.CHILD + HOUR
+        : t.TEEN + HOUR;
+  const s = Sim.createState(now - t.EGG - afterHatch, species);
+  s.lastTickAt = now;
+  Object.assign(s, { food: 100, happy: 100, clean: 100, health: 100, energy: 100 }, patch);
+  return s;
+}
+
 test("etapas: ovo, bebê, criança, adolescente e adulto", () => {
   const noon = at(12);
   const s = Sim.createState(noon);
@@ -79,6 +91,87 @@ test("ação noturna acorda o bicho até de manhã", () => {
   assert.equal(s.wakeUntil, at(6, 0, 2));
   assert.equal(Sim.isSleeping(s, at(6, 1, 2)), false);
   assert.equal(Sim.isSleeping(s, at(23, 0, 2)), true);
+});
+
+test("cada fase tem exigências próprias de cuidado", () => {
+  const noon = at(12);
+  const care = Sim.STAGE_CARE;
+  const coelho = Sim.SPECIES.coelho;
+  const drops = {};
+  const recover = {};
+  for (const stage of ["baby", "child", "teen", "adult"]) {
+    const s = aged(noon, stage);
+    Sim.advance(s, noon + HOUR);
+    drops[stage] = {
+      food: 100 - s.food,
+      happy: 100 - s.happy,
+      energy: 100 - s.energy
+    };
+    const sleeping = aged(noon, stage, { energy: 50, manualSleep: true });
+    Sim.advance(sleeping, noon + HOUR);
+    recover[stage] = sleeping.energy - 50;
+  }
+  for (const stage of ["baby", "child", "teen", "adult"]) {
+    assert.ok(Math.abs(drops[stage].food - 4.5 * coelho.foodDecay * care[stage].foodDecay) < 0.02,
+      stage + " comida=" + drops[stage].food);
+    assert.ok(Math.abs(drops[stage].happy - 3 * coelho.happyDecay * care[stage].happyDecay) < 0.02,
+      stage + " felicidade=" + drops[stage].happy);
+    assert.ok(Math.abs(drops[stage].energy - Sim.ENERGY_RULES.AWAKE_DRAIN * care[stage].energyDrain) < 0.02,
+      stage + " energia=" + drops[stage].energy);
+    assert.ok(Math.abs(recover[stage] - Sim.ENERGY_RULES.SLEEP_RECOVER * care[stage].sleepRecover) < 0.01,
+      stage + " sono=" + recover[stage]);
+  }
+  assert.ok(drops.adult.food > drops.child.food);
+  assert.ok(drops.adult.happy > drops.child.happy);
+  assert.ok(drops.adult.energy > drops.child.energy);
+  assert.ok(recover.adult < recover.child);
+});
+
+test("energia: brincar gasta, pouca energia impede e saúde depende dela", () => {
+  const noon = at(12);
+  const ready = aged(noon, "child", { energy: 100 });
+  assert.equal(Sim.canPlay(ready, noon).ok, true);
+  assert.equal(Sim.finishPlay(ready, noon, 3).ok, true);
+  assert.equal(ready.energy, 90);
+
+  const low = aged(noon, "child", { energy: 19 });
+  const denied = Sim.canPlay(low, noon);
+  assert.equal(denied.ok, false);
+  assert.match(denied.msg, /ENERGIA/);
+
+  const weak = aged(noon, "child", { energy: 5, health: 50 });
+  Sim.advance(weak, noon + HOUR);
+  assert.equal(weak.health, 50);
+  const strong = aged(noon, "child", { energy: 80, health: 50 });
+  Sim.advance(strong, noon + HOUR);
+  assert.ok(strong.health > 50.5, "health=" + strong.health);
+
+  const night = at(23);
+  const sleeping = hatched(night, { energy: 80 });
+  assert.equal(Sim.isSleeping(sleeping, night), true);
+  assert.equal(Sim.canPlay(sleeping, night).ok, true);
+  assert.equal(Sim.isSleeping(sleeping, night), false);
+});
+
+test("sono manual: ZzZz, acorda e enche a energia", () => {
+  const noon = at(12);
+  const s = aged(noon, "child", { energy: 40 });
+  assert.equal(Sim.action(s, "sleep", noon).ok, true);
+  assert.equal(s.manualSleep, true);
+  assert.equal(Sim.isSleeping(s, noon), true);
+  Sim.advance(s, noon + 10 * MIN);
+  assert.ok(s.energy > 40);
+  assert.equal(Sim.action(s, "sleep", noon + 10 * MIN).ok, true);
+  assert.equal(s.manualSleep, false);
+  assert.equal(Sim.isSleeping(s, noon + 10 * MIN), false);
+
+  const full = aged(noon, "child", { energy: 100 });
+  assert.equal(Sim.action(full, "sleep", noon).ok, false);
+  const fullBySleep = aged(noon, "child", { energy: 95, manualSleep: true });
+  Sim.advance(fullBySleep, noon + HOUR);
+  assert.equal(fullBySleep.manualSleep, false);
+  assert.equal(Sim.isSleeping(fullBySleep, noon + HOUR), false);
+  assert.ok(fullBySleep.energy < 100 && fullBySleep.energy > 95);
 });
 
 test("cocô aparece a cada quatro horas acordado e pausa dormindo", () => {
@@ -200,6 +293,10 @@ test("normalize preenche campos faltantes e não confia em lixo", () => {
   assert.equal(s.gen, 1);
   assert.equal(s.v, 1);
   assert.equal(s.species, "gato");
+  assert.equal(s.energy, 100);
+  assert.equal(s.manualSleep, false);
+  assert.equal(Sim.normalize({}, noon).energy, 100);
+  assert.equal(Sim.normalize({ energy: 200 }, noon).energy, 100);
 });
 
 test("espécies: elenco de quatro, padrão Gato e save antigo vira Gato", () => {
@@ -223,7 +320,8 @@ test("comida: cada espécie tem seu multiplicador", () => {
     const s = hatched(noon, { food: 100 }, id);
     Sim.advance(s, noon + HOUR);
     const drop = 100 - s.food;
-    assert.ok(Math.abs(drop - 4.5 * mult) < 0.02, id + " drop=" + drop);
+    const ageCare = Sim.STAGE_CARE.baby.foodDecay;
+    assert.ok(Math.abs(drop - 4.5 * mult * ageCare) < 0.02, id + " drop=" + drop);
   }
 });
 

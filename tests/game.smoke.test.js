@@ -85,7 +85,7 @@ test("carrega, pinta e responde às ações", () => {
     assert.equal($("speciesPicker").classList.contains("hidden"), true);
 
     // barras: 10 células por medidor
-    assert.equal(win.document.querySelectorAll(".stat .meter i").length, 40);
+    assert.equal(win.document.querySelectorAll(".stat .meter i").length, 50);
     for (const stat of win.document.querySelectorAll(".stat")) {
       assert.equal(stat.querySelectorAll(".meter i").length, 10);
     }
@@ -108,6 +108,39 @@ test("carrega, pinta e responde às ações", () => {
     const animate = intervals.find((it) => it.ms === 500).fn;
     tick();
     animate();
+    assert.equal(errors.length, 0);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test("botões em ícone e sono manual funcionam", () => {
+  const now = Date.now();
+  const { dom, win, $, errors } = boot(seedBaby(now, { energy: 30 }));
+  try {
+    const buttons = win.document.querySelectorAll("#actions button");
+    assert.equal(buttons.length, 5);
+    assert.equal(win.document.querySelectorAll("#actions canvas.btn-icon").length, 4);
+    assert.deepEqual(Array.from(buttons, (btn) => btn.getAttribute("aria-label")),
+      ["Comer", "Brincar", "Limpar", "Remédio", "Dormir"]);
+    assert.equal(win.document.querySelectorAll(".stat").length, 5);
+
+    const sleep = win.document.querySelector('#actions button[data-action="sleep"]');
+    assert.equal(sleep.disabled, false);
+    click(win, sleep);
+    let s = saved(win);
+    assert.equal(s.manualSleep, true);
+    assert.equal(sleep.getAttribute("aria-label"), "Acordar");
+    assert.equal(sleep.title, "Acordar");
+    assert.equal($("sleepFlag").classList.contains("hidden"), false);
+    assert.equal($("bubble").textContent, "Zzz...");
+
+    click(win, sleep);
+    s = saved(win);
+    assert.equal(s.manualSleep, false);
+    assert.equal(sleep.getAttribute("aria-label"), "Dormir");
+    assert.equal($("sleepFlag").classList.contains("hidden"), true);
+    assert.equal($("bubble").textContent, "ACORDEI!");
     assert.equal(errors.length, 0);
   } finally {
     dom.window.close();

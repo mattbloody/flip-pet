@@ -20,7 +20,9 @@ Saves antigos do Bichinho viram **Gato**.
 
 ## Como jogar
 
-- **COMER**, **BRINCAR** (mini-jogo dos corações, 8 chances), **LIMPAR** e **REMÉDIO**.
+- Ícones: tigela (comer), coração (brincar), vassoura (limpar), cápsula (remédio) e **ZzZz** (dormir/acordar). Brincar é o mini-jogo dos 8 corações.
+- Energia: brincar gasta, dormir recupera; abaixo de 20 ele não brinca. A energia não tira vida, só limita a recuperação da saúde.
+- As fases mudam o gasto de comida, felicidade e energia; o adulto é o mais exigente.
 - Das 22h às 6h ele dorme; uma ação o acorda até de manhã.
 - O tempo passa com a capa fechada: ao reabrir, o jogo simula o intervalo (o sono noturno gasta menos).
 - Toque 5 vezes no topo da tela, ou abra com `?debug=1`, para ver o diagnóstico e usar **NOVO OVO**.

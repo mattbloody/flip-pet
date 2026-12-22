@@ -16,6 +16,7 @@
 
   const INK = "#1d2a12";
   const LCD = "#b8c28f";
+  const BUTTON_INK = "#d9e3b7";
   const CW = 160;
   const CH = 120;
   const GROUND = 112;
@@ -248,12 +249,12 @@
     return c;
   }
 
-  function compileMap(rows, drawEyes) {
+  function compileMap(rows, drawEyes, color) {
     const h = rows.length;
     const w = rows.reduce((m, row) => Math.max(m, row.length), 0);
     const c = canvasFor(w, h);
     const g = c.getContext("2d");
-    g.fillStyle = INK;
+    g.fillStyle = color || INK;
     let maxY = -1;
     for (let y = 0; y < h; y++) {
       const row = rows[y];
@@ -364,6 +365,23 @@
       const meter = statEl.querySelector(".meter");
       if (!meter) continue;
       for (let i = 0; i < 10; i++) meter.appendChild(document.createElement("i"));
+    }
+  }
+
+  function buildButtonIcons() {
+    for (const canvas of document.querySelectorAll("#actions canvas.btn-icon")) {
+      const rows = Sprites.icons[canvas.dataset.icon];
+      if (!rows) continue;
+      const icon = compileMap(rows, false, BUTTON_INK);
+      const g = canvas.getContext("2d");
+      if (!g) continue;
+      g.clearRect(0, 0, canvas.width, canvas.height);
+      g.imageSmoothingEnabled = false;
+      const scale = 4;
+      const w = icon.w * scale;
+      const h = icon.h * scale;
+      g.drawImage(icon.img, 0, 0, icon.w, icon.h,
+        Math.round((canvas.width - w) / 2), Math.round((canvas.height - h) / 2), w, h);
     }
   }
 
@@ -806,8 +824,18 @@
     if (restart) restart.classList.toggle("hidden", !dead);
 
     const locked = !!mini || egg || dead;
+    const sleepBtn = actions ? actions.querySelector('button[data-action="sleep"]') : null;
     for (const btn of document.querySelectorAll("#actions button")) {
-      btn.disabled = locked;
+      if (btn === sleepBtn) {
+        btn.disabled = locked || (!sleeping && state.energy >= Sim.ENERGY_RULES.MAX);
+      } else {
+        btn.disabled = locked;
+      }
+    }
+    if (sleepBtn) {
+      const label = sleeping ? "Acordar" : "Dormir";
+      sleepBtn.setAttribute("aria-label", label);
+      sleepBtn.title = label;
     }
     if (restart) restart.disabled = !!mini;
 
@@ -1013,6 +1041,7 @@
       "ESPÉCIE: " + sp.name.toUpperCase() + " · " + sp.trait,
       "COMIDA " + state.food.toFixed(1) + " · FELIZ " + state.happy.toFixed(1) +
         " · LIMPO " + state.clean.toFixed(1) + " · SAÚDE " + state.health.toFixed(1),
+      "ENERGIA " + state.energy.toFixed(1) + " · SONO MANUAL " + (state.manualSleep ? "sim" : "não"),
       "COCÔ " + state.poop + " · DOENTE " + (state.sick ? "sim" : "não") +
         " · SONO " + (Sim.isSleeping(state, now) ? "sim" : "não"),
       "CUIDADO " + Math.round(state.careGood) + "/" + Math.round(state.careBad) +
@@ -1130,6 +1159,7 @@
     buildArt();
     buildSpeciesCards();
     buildMeters();
+    buildButtonIcons();
     attachEvents();
     syncTracking(now);
     fitCanvas();

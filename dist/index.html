@@ -158,6 +158,7 @@
     pointer-events: none;
   }
   #stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+  .stat-energy { grid-column: 1 / -1; }
   .stat {
     display: flex;
     align-items: center;
@@ -175,9 +176,9 @@
   body.is-egg #stats, body.is-dead #stats { visibility: hidden; }
   #actions {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
-    height: 54px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    height: 48px;
     flex: 0 0 auto;
   }
   #actions button, #restartBtn {
@@ -196,6 +197,25 @@
     touch-action: manipulation;
     cursor: pointer;
     box-shadow: 0 3px 0 var(--shell-lo), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  #actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+  }
+  .btn-icon {
+    display: block;
+    width: 40px;
+    height: 32px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  .btn-icon-text {
+    text-transform: none;
+    font-size: 15px;
+    line-height: 1;
+    letter-spacing: 0;
   }
   #actions button:active:not(:disabled), #restartBtn:active:not(:disabled) {
     transform: translateY(2px);
@@ -384,13 +404,25 @@
       <div class="stat" data-stat="happy" role="meter" aria-label="Felicidade"><span class="name">FELIZ</span><span class="meter"></span></div>
       <div class="stat" data-stat="clean" role="meter" aria-label="Limpeza"><span class="name">LIMPO</span><span class="meter"></span></div>
       <div class="stat" data-stat="health" role="meter" aria-label="Saúde"><span class="name">SAÚDE</span><span class="meter"></span></div>
+      <div class="stat stat-energy" data-stat="energy" role="meter" aria-label="Energia"><span class="name">ENERGIA</span><span class="meter"></span></div>
     </div>
   </div>
   <div id="actions">
-    <button type="button" data-action="feed">COMER</button>
-    <button type="button" data-action="play">BRINCAR</button>
-    <button type="button" data-action="clean">LIMPAR</button>
-    <button type="button" data-action="medicine">REMÉDIO</button>
+    <button type="button" data-action="feed" aria-label="Comer" title="Comer">
+      <canvas class="btn-icon" data-icon="food_gato" width="40" height="32" aria-hidden="true"></canvas>
+    </button>
+    <button type="button" data-action="play" aria-label="Brincar" title="Brincar">
+      <canvas class="btn-icon" data-icon="heart" width="40" height="32" aria-hidden="true"></canvas>
+    </button>
+    <button type="button" data-action="clean" aria-label="Limpar" title="Limpar">
+      <canvas class="btn-icon" data-icon="broom" width="40" height="32" aria-hidden="true"></canvas>
+    </button>
+    <button type="button" data-action="medicine" aria-label="Remédio" title="Remédio">
+      <canvas class="btn-icon" data-icon="pill" width="40" height="32" aria-hidden="true"></canvas>
+    </button>
+    <button type="button" data-action="sleep" aria-label="Dormir" title="Dormir">
+      <span class="btn-icon btn-icon-text" aria-hidden="true">ZzZz</span>
+    </button>
   </div>
   <button id="restartBtn" type="button" class="hidden">NOVO OVO</button>
 </div>
@@ -449,6 +481,19 @@
   const SICK_DIRTY_MIN = 180;
   const CHUNK_MS = MIN;
   const MAX_POOP = 3;
+  const STAGE_CARE = {
+    baby: { foodDecay: 1.05, happyDecay: 0.90, energyDrain: 0.85, sleepRecover: 1.20 },
+    child: { foodDecay: 1, happyDecay: 1, energyDrain: 1, sleepRecover: 1 },
+    teen: { foodDecay: 1.05, happyDecay: 1.10, energyDrain: 1.10, sleepRecover: 0.95 },
+    adult: { foodDecay: 1.15, happyDecay: 1.20, energyDrain: 1.30, sleepRecover: 0.85 }
+  };
+  const ENERGY_RULES = {
+    MAX: 100,
+    LOW: 20,
+    PLAY_COST: 10,
+    AWAKE_DRAIN: 2.5,
+    SLEEP_RECOVER: 8
+  };
 
   const SPECIES = {
     pinguim: {
@@ -521,11 +566,13 @@
       gen: 1,
       food: 70,
       happy: 70,
+      energy: ENERGY_RULES.MAX,
       clean: 100,
       health: 100,
       poop: 0,
       poopTimerMin: 0,
       sick: false,
+      manualSleep: false,
       hungryMin: 0,
       dirtyMin: 0,
       careGood: 0,
@@ -553,11 +600,13 @@
     if (s.lastTickAt > now) s.lastTickAt = now;
     s.food = clamp(finite(s.food, base.food), 0, 100);
     s.happy = clamp(finite(s.happy, base.happy), 0, 100);
+    s.energy = clamp(finite(s.energy, base.energy), 0, ENERGY_RULES.MAX);
     s.clean = clamp(finite(s.clean, base.clean), 0, 100);
     s.health = clamp(finite(s.health, base.health), 0, 100);
     s.poop = clamp(Math.floor(finite(s.poop, 0)), 0, MAX_POOP);
     s.poopTimerMin = clamp(finite(s.poopTimerMin, 0), 0, POOP_EVERY_MIN);
     s.sick = !!s.sick;
+    s.manualSleep = !!s.manualSleep;
     s.hungryMin = Math.max(0, finite(s.hungryMin, 0));
     s.dirtyMin = Math.max(0, finite(s.dirtyMin, 0));
     s.careGood = Math.max(0, finite(s.careGood, 0));
@@ -601,7 +650,7 @@
 
   function isSleeping(state, t) {
     if (!state || state.dead || t < state.bornAt + TIMES.EGG) return false;
-    return isNight(t) && !(state.wakeUntil > t);
+    return !!state.manualSleep || (isNight(t) && !(state.wakeUntil > t));
   }
 
   function careVariant(state) {
@@ -612,18 +661,19 @@
 
   function step(state, t, dtMs) {
     const mid = t + dtMs / 2;
-    const sleeping = isNight(mid) && !(state.wakeUntil > mid);
+    const sleeping = isSleeping(state, mid);
     const dtH = dtMs / HOUR;
     const dtMin = dtMs / MIN;
     const sleepFactor = sleeping ? 0.18 : 1;
     const sp = speciesOf(state);
+    const care = STAGE_CARE[stageAt(state, mid)] || STAGE_CARE.child;
 
-    const foodRate = 4.5 * sp.foodDecay * sleepFactor;
+    const foodRate = 4.5 * sp.foodDecay * care.foodDecay * sleepFactor;
     let happyRate = 3 * sleepFactor;
     if (state.food < 30) happyRate += 2;
     if (state.poop > 0) happyRate += 1.5;
     if (state.sick) happyRate += 1;
-    happyRate *= sp.happyDecay;
+    happyRate *= sp.happyDecay * care.happyDecay;
 
     const cleanRate = (sleeping ? 0.5 : 2) + state.poop * 1.5;
 
@@ -632,12 +682,21 @@
     else if (state.food < 5) healthRate -= 0.5;
     if (state.clean <= 0) healthRate -= 0.5;
     if (state.sick) healthRate -= 1.5;
-    if (!state.sick && state.food > 20 && state.clean > 20 && state.happy > 20) {
+    if (!state.sick && state.food > 20 && state.clean > 20 && state.happy > 20 &&
+        state.energy > ENERGY_RULES.LOW) {
       healthRate += 1;
     }
 
     state.food = clamp(state.food - foodRate * dtH, 0, 100);
     state.happy = clamp(state.happy - happyRate * dtH, 0, 100);
+    if (sleeping) {
+      state.energy = clamp(state.energy + ENERGY_RULES.SLEEP_RECOVER * care.sleepRecover * dtH,
+        0, ENERGY_RULES.MAX);
+    } else {
+      state.energy = clamp(state.energy - ENERGY_RULES.AWAKE_DRAIN * care.energyDrain * dtH,
+        0, ENERGY_RULES.MAX);
+    }
+    if (state.manualSleep && state.energy >= ENERGY_RULES.MAX) state.manualSleep = false;
     state.clean = clamp(state.clean - cleanRate * dtH, 0, 100);
     state.health = clamp(state.health + healthRate * dtH, 0, 100);
 
@@ -712,7 +771,10 @@
   }
 
   function wakeForAction(state, now) {
-    if (isSleeping(state, now)) state.wakeUntil = nextMorning(now);
+    if (isSleeping(state, now)) {
+      state.manualSleep = false;
+      if (isNight(now)) state.wakeUntil = nextMorning(now);
+    }
   }
 
   function action(state, name, now) {
@@ -723,6 +785,16 @@
     if (stage === "egg") return { ok: false, msg: "TÁ CHOCANDO..." };
 
     switch (name) {
+      case "sleep": {
+        if (isSleeping(state, now)) {
+          wakeForAction(state, now);
+          return { ok: true, msg: "ACORDEI!" };
+        }
+        if (state.energy >= ENERGY_RULES.MAX) return { ok: false, msg: "NÃO TÔ COM SONO" };
+        state.manualSleep = true;
+        state.wakeUntil = 0;
+        return { ok: true, msg: "Zzz..." };
+      }
       case "feed": {
         if (state.food >= 95) return { ok: false, msg: "TÔ CHEIO!" };
         wakeForAction(state, now);
@@ -762,10 +834,12 @@
     if (stage === "egg") return { ok: false, msg: "TÁ CHOCANDO..." };
     if (state.sick) return { ok: false, msg: "TÔ DOENTE..." };
     if (state.health <= 0) return { ok: false, msg: "TÔ FRACO..." };
+    if (state.energy < ENERGY_RULES.LOW) return { ok: false, msg: "SEM ENERGIA..." };
     if (now - state.lastPlayAt < TIMES.PLAY_COOLDOWN) {
       const minutes = Math.ceil((TIMES.PLAY_COOLDOWN - (now - state.lastPlayAt)) / MIN);
       return { ok: false, msg: "CANSEI... " + minutes + "m" };
     }
+    wakeForAction(state, now);
     return { ok: true, msg: "TOQUE NO CORAÇÃO!" };
   }
 
@@ -780,6 +854,7 @@
     const before = state.happy;
     const gain = Math.min(30, Math.round(hits * 4 * sp.playBoost));
     state.happy = Math.min(100, state.happy + gain);
+    state.energy = Math.max(0, state.energy - ENERGY_RULES.PLAY_COST);
     state.lastPlayAt = now;
     return { ok: true, msg: hits > 0 ? "DIVERTIDO!" : "QUASE...", gain: Math.round(state.happy - before) };
   }
@@ -804,6 +879,7 @@
   return {
     MIN, HOUR, DAY, TIMES, SLEEP_FROM, SLEEP_TO,
     POOP_EVERY_MIN, SICK_HUNGRY_MIN, SICK_DIRTY_MIN, MAX_POOP,
+    STAGE_CARE, ENERGY_RULES,
     SPECIES, speciesOf, createState, normalize, advance, action, canPlay, finishPlay, warp, newEgg,
     stageAt, isNight, isSleeping, nextMorning, careVariant, ageSinceHatch, clamp
   };
@@ -1669,6 +1745,15 @@
       "#####",
       "..#..",
       "..#.."
+    ],
+    pill: [
+      "..#####...",
+      ".#######..",
+      "####.####.",
+      "###...###.",
+      "####.####.",
+      ".#######..",
+      "..#####..."
     ]
   };
   return { creatures, icons };
@@ -1694,6 +1779,7 @@
 
   const INK = "#1d2a12";
   const LCD = "#b8c28f";
+  const BUTTON_INK = "#d9e3b7";
   const CW = 160;
   const CH = 120;
   const GROUND = 112;
@@ -1926,12 +2012,12 @@
     return c;
   }
 
-  function compileMap(rows, drawEyes) {
+  function compileMap(rows, drawEyes, color) {
     const h = rows.length;
     const w = rows.reduce((m, row) => Math.max(m, row.length), 0);
     const c = canvasFor(w, h);
     const g = c.getContext("2d");
-    g.fillStyle = INK;
+    g.fillStyle = color || INK;
     let maxY = -1;
     for (let y = 0; y < h; y++) {
       const row = rows[y];
@@ -2042,6 +2128,23 @@
       const meter = statEl.querySelector(".meter");
       if (!meter) continue;
       for (let i = 0; i < 10; i++) meter.appendChild(document.createElement("i"));
+    }
+  }
+
+  function buildButtonIcons() {
+    for (const canvas of document.querySelectorAll("#actions canvas.btn-icon")) {
+      const rows = Sprites.icons[canvas.dataset.icon];
+      if (!rows) continue;
+      const icon = compileMap(rows, false, BUTTON_INK);
+      const g = canvas.getContext("2d");
+      if (!g) continue;
+      g.clearRect(0, 0, canvas.width, canvas.height);
+      g.imageSmoothingEnabled = false;
+      const scale = 4;
+      const w = icon.w * scale;
+      const h = icon.h * scale;
+      g.drawImage(icon.img, 0, 0, icon.w, icon.h,
+        Math.round((canvas.width - w) / 2), Math.round((canvas.height - h) / 2), w, h);
     }
   }
 
@@ -2484,8 +2587,18 @@
     if (restart) restart.classList.toggle("hidden", !dead);
 
     const locked = !!mini || egg || dead;
+    const sleepBtn = actions ? actions.querySelector('button[data-action="sleep"]') : null;
     for (const btn of document.querySelectorAll("#actions button")) {
-      btn.disabled = locked;
+      if (btn === sleepBtn) {
+        btn.disabled = locked || (!sleeping && state.energy >= Sim.ENERGY_RULES.MAX);
+      } else {
+        btn.disabled = locked;
+      }
+    }
+    if (sleepBtn) {
+      const label = sleeping ? "Acordar" : "Dormir";
+      sleepBtn.setAttribute("aria-label", label);
+      sleepBtn.title = label;
     }
     if (restart) restart.disabled = !!mini;
 
@@ -2691,6 +2804,7 @@
       "ESPÉCIE: " + sp.name.toUpperCase() + " · " + sp.trait,
       "COMIDA " + state.food.toFixed(1) + " · FELIZ " + state.happy.toFixed(1) +
         " · LIMPO " + state.clean.toFixed(1) + " · SAÚDE " + state.health.toFixed(1),
+      "ENERGIA " + state.energy.toFixed(1) + " · SONO MANUAL " + (state.manualSleep ? "sim" : "não"),
       "COCÔ " + state.poop + " · DOENTE " + (state.sick ? "sim" : "não") +
         " · SONO " + (Sim.isSleeping(state, now) ? "sim" : "não"),
       "CUIDADO " + Math.round(state.careGood) + "/" + Math.round(state.careBad) +
@@ -2808,6 +2922,7 @@
     buildArt();
     buildSpeciesCards();
     buildMeters();
+    buildButtonIcons();
     attachEvents();
     syncTracking(now);
     fitCanvas();
