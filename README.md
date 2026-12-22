@@ -20,7 +20,7 @@ Saves antigos do Bichinho viram **Gato**.
 
 ## Como jogar
 
-- **COMER**, **BRINCAR** (mini-jogo de 10 s), **LIMPAR** e **REMÉDIO**.
+- **COMER**, **BRINCAR** (mini-jogo dos corações, 8 chances), **LIMPAR** e **REMÉDIO**.
 - Das 22h às 6h ele dorme; uma ação o acorda até de manhã.
 - O tempo passa com a capa fechada: ao reabrir, o jogo simula o intervalo (o sono noturno gasta menos).
 - Toque 5 vezes no topo da tela, ou abra com `?debug=1`, para ver o diagnóstico e usar **NOVO OVO**.

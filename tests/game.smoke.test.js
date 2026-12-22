@@ -157,19 +157,19 @@ test("brincar: alvo, toque, cronômetro e recompensa", () => {
     const play = win.document.querySelector('#actions button[data-action="play"]');
     click(win, play);
     assert.equal($("bubble").textContent, "TOQUE NO CORAÇÃO!");
-    assert.match($("gameHud").textContent, /♥ 0/);
+    assert.match($("gameHud").textContent, /♥ 0\/8/);
     assert.equal(play.disabled, true);
 
     screen.dispatchEvent(new win.PointerEvent("pointerdown", {
       clientX: 20, clientY: 45, bubbles: true, cancelable: true
     }));
-    assert.match($("gameHud").textContent, /♥ 1/);
+    assert.match($("gameHud").textContent, /♥ 1\/8/);
 
     fake += 10050;
     const tick = intervals.find((it) => it.ms === 1000).fn;
     tick();
     assert.equal($("gameHud").classList.contains("hidden"), true);
-    assert.equal($("bubble").textContent, "DIVERTIDO!");
+    assert.equal($("bubble").textContent, "♥ 1/8 · +4 FELIZ");
     assert.equal(play.disabled, false);
     assert.ok(saved(win).happy > 60, "recompensa não foi para o save");
     assert.equal(errors.length, 0);

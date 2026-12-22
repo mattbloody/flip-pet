@@ -360,10 +360,11 @@
     wakeForAction(state, now);
     const hits = Math.max(0, Math.floor(finite(score, 0)));
     const sp = speciesOf(state);
-    const gain = Math.min(30, Math.round((6 + hits * 4) * sp.playBoost));
+    const before = state.happy;
+    const gain = Math.min(30, Math.round(hits * 4 * sp.playBoost));
     state.happy = Math.min(100, state.happy + gain);
     state.lastPlayAt = now;
-    return { ok: true, msg: hits > 0 ? "DIVERTIDO!" : "QUASE..." };
+    return { ok: true, msg: hits > 0 ? "DIVERTIDO!" : "QUASE...", gain: Math.round(state.happy - before) };
   }
 
   function newEgg(state, now, species) {

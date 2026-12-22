@@ -246,10 +246,19 @@ test("brincar: cada espécie rende uma felicidade diferente", () => {
     Sim.finishPlay(s, noon, 3);
     return s.happy - 50;
   };
-  assert.equal(gain("gato"), 16);
-  assert.equal(gain("dino"), 18);
-  assert.equal(gain("pinguim"), 22);
-  assert.equal(gain("coelho"), 23);
+  assert.equal(gain("gato"), 11);
+  assert.equal(gain("dino"), 12);
+  assert.equal(gain("pinguim"), 14);
+  assert.equal(gain("coelho"), 15);
+});
+
+test("brincar sem acerto não rende felicidade", () => {
+  const noon = at(12);
+  const s = hatched(noon, { happy: 50 }, "coelho");
+  const r = Sim.finishPlay(s, noon, 0);
+  assert.equal(r.ok, true);
+  assert.equal(r.gain, 0);
+  assert.equal(s.happy, 50);
 });
 
 test("coelho: a felicidade cai 20% mais rápido", () => {

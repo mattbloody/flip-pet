@@ -777,10 +777,11 @@
     wakeForAction(state, now);
     const hits = Math.max(0, Math.floor(finite(score, 0)));
     const sp = speciesOf(state);
-    const gain = Math.min(30, Math.round((6 + hits * 4) * sp.playBoost));
+    const before = state.happy;
+    const gain = Math.min(30, Math.round(hits * 4 * sp.playBoost));
     state.happy = Math.min(100, state.happy + gain);
     state.lastPlayAt = now;
-    return { ok: true, msg: hits > 0 ? "DIVERTIDO!" : "QUASE..." };
+    return { ok: true, msg: hits > 0 ? "DIVERTIDO!" : "QUASE...", gain: Math.round(state.happy - before) };
   }
 
   function newEgg(state, now, species) {
@@ -1650,6 +1651,9 @@
   const ICON_SCALE = 2;
   const HEART_SCALE = 3;
   const MINI_MS = 10000;
+  // 8 corações por rodada, cada um some em 1,2 s; zero acerto não rende felicidade.
+  const MINI_HEARTS = 8;
+  const MINI_HEART_MS = 1200;
   const SAVE_KEY = "flipPet.save.v1";
   const LOADS_KEY = "flipPet.loads.v1";
   const COOKIE_KEY = "flipPetSave";
@@ -2239,7 +2243,7 @@
       return;
     }
     const left = Math.max(0, Math.ceil((MINI_MS - (performance.now() - mini.startedAt)) / 1000));
-    el.textContent = "♥ " + mini.score + " · " + left + "s";
+    el.textContent = "♥ " + mini.score + "/" + MINI_HEARTS + " · " + left + "s";
     el.classList.remove("hidden");
   }
 
@@ -2368,10 +2372,29 @@
   }
 
   function startMini(now) {
-    mini = { score: 0, startedAt: performance.now(), target: newTarget() };
+    mini = { score: 0, attempts: 0, expiry: 0, startedAt: performance.now(), target: newTarget() };
+    armMiniExpiry();
     showMessage("TOQUE NO CORAÇÃO!", true);
     updateUI(now);
     drawScene(now);
+  }
+
+  function armMiniExpiry() {
+    if (!mini) return;
+    if (mini.expiry) clearTimeout(mini.expiry);
+    mini.expiry = setTimeout(() => {
+      if (!mini) return;
+      mini.expiry = 0;
+      mini.attempts += 1;
+      if (mini.attempts >= MINI_HEARTS) {
+        finishMini(Date.now());
+        return;
+      }
+      mini.target = newTarget();
+      armMiniExpiry();
+      updateHud();
+      drawScene(Date.now());
+    }, MINI_HEART_MS);
   }
 
   function newTarget() {
@@ -2396,9 +2419,19 @@
     const x = (ev.clientX - rect.left) * (CW / rect.width);
     const y = (ev.clientY - rect.top) * (CH / rect.height);
     const t = mini.target;
-    if (x >= t.x - 4 && x <= t.x + t.w + 4 && y >= t.y - 4 && y <= t.y + t.h + 4) {
+    if (mini.target && x >= t.x - 4 && x <= t.x + t.w + 4 && y >= t.y - 4 && y <= t.y + t.h + 4) {
+      mini.attempts += 1;
       mini.score += 1;
+      if (mini.expiry) {
+        clearTimeout(mini.expiry);
+        mini.expiry = 0;
+      }
+      if (mini.attempts >= MINI_HEARTS) {
+        finishMini(Date.now());
+        return;
+      }
       mini.target = newTarget();
+      armMiniExpiry();
       updateHud();
       drawScene(Date.now());
     }
@@ -2407,11 +2440,15 @@
   function finishMini(now) {
     if (!mini) return;
     const score = mini.score;
+    if (mini.expiry) clearTimeout(mini.expiry);
     mini = null;
     const result = Sim.finishPlay(state, now, score);
     saveNow();
     syncTracking(now);
-    showMessage(result.ok ? result.msg : "...", false);
+    const msg = result.ok
+      ? "♥ " + score + "/" + MINI_HEARTS + " · " + (score === 0 ? "QUASE..." : "+" + result.gain + " FELIZ")
+      : "...";
+    showMessage(msg, false);
     updateUI(now);
     drawScene(now);
     updateHud();
